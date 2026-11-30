@@ -1204,20 +1204,32 @@
       "severity": "error",
       "id": "mechanical-list",
       "scope": "universal",
-      "reason": "A mechanical enumeration - 「첫째·둘째·셋째」 becomes a real list or is carried by the flow",
+      "reason": "An ordinal word carrying an enumeration (「첫째·둘째·셋째」). It counts the items the way 「세 가지 기준」 does and reads as a speech outline. Where the items have to be told apart or referred to later, each takes a number label on its own line or heading (「기준 1. 누락 여부」 · 「기준 2. 적재 경로에 미치는 영향」); where they do not, they are a plain list or are carried by the flow. **The comma form alone is not the family** - 「누락 여부를 첫째 기준으로 함」 · 「둘째 기준은 ~임」 · 「셋째로 ~한다」 carry no comma and went through a sweep untouched, so the ordinal is matched before a comma, before 「로」 · 「는」, and before the noun it numbers. **An ordinal that names a real position stays**: 「첫 번째 줄」 · 「두 번째 시도」 point at one row or one attempt, and 「매월 첫째 주」 · 「셋째 날」 · 「둘째 아이」 are calendar and family terms, so only the nouns an argument enumerates (기준 · 이유 · 조건 · 원칙 and the like) are listed after the ordinal. Add a noun to the list when it joins the family.",
       "find": [
         "첫째,",
         "둘째,",
         "셋째,",
-        "넷째,"
+        "넷째,",
+        "다섯째,",
+        "/(?<![가-힣])(?:첫째|둘째|셋째|넷째|다섯째)(?:로 |는 | (?:기준|이유|조건|원칙|요건|목적|특징|근거|방안|과제|쟁점|항목|원인|단계|문제|장점|효과))/"
       ],
       "replace": null,
       "hit": [
-        "첫째, 값을 읽는다"
+        "첫째, 값을 읽는다",
+        "누락 여부를 첫째 기준으로 함",
+        "둘째 기준은 Ignite 적재 경로에 미치는 영향임",
+        "셋째로 중복을 제거한다",
+        "둘째는 비용이다",
+        "넷째 이유는 운영 부담이다"
       ],
       "miss": [
         "첫 번째 줄",
-        "두 번째 시도"
+        "두 번째 시도",
+        "매월 첫째 주 월요일에 점검한다",
+        "셋째 날 오전에 시험한다",
+        "둘째 아이가 태어났다",
+        "기준 1. 누락 여부",
+        "기준 2는 적재 경로에 미치는 영향이다"
       ]
     },
     {
