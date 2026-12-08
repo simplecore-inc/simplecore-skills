@@ -1718,11 +1718,13 @@
       "id": "noun-phrase-as-thing",
       "scope": "universal",
       "severity": "warn",
-      "reason": "A string ending in 「~것」 is a name slot - a title, a label, a band heading - and there it is translation-ese. Replace it with a noun that says what it is: 항목 · 값 · 기록 · 화면 · 문구. **Enumerating adnominal endings always leaks** - matching only 「~하는 것」 lets 「기다린 것」·「손댄 것」·「바꾼 것」·「적은 것」·「만든 것」·「온 것」 all escape, which is how labels survive. Anchoring on the final 「것」 alone catches every ending. A noun clause inside a sentence continues as 「것이다」·「것입니다」·「것을」, so it does not end the string and is not caught. **How many more there are in the file is not counted** - a name is wrong from the first occurrence, and the segment-end anchor already separates a label from a noun clause inside a sentence, so counting would cut detection rather than raise precision. A threshold belongs to rules where 「once is normal and six times is a habit」 (`therefore-repeat` · `for-purpose` · `screen-speaks-repeat`), and this rule is not in that family. **With a threshold, the same defect is judged by how many others happen to sit beside it** - a string reported in a file with four occurrences stays silent, byte for byte identical, in a file with two",
+      "reason": "A string ending in 「~것」 is a name slot - a title, a label, a band heading - and there it is translation-ese. Replace it with a noun that says what it is: 항목 · 값 · 기록 · 화면 · 문구. **「일」 and 「점」 after an adnominal clause are the same empty head** - 「AI가 하는 것」 rewritten as 「AI가 하는 일」, or 「확인할 것」 as 「확인할 점」, names nothing more than before: write 「AI의 역할」·「확인 사항」·「오늘 시연과의 차이」. The same clause closing a sentence as 「~하는 일입니다」 is matched too, and there the verb becomes the predicate (「메모를 양식에 옮기는 일입니다」 → 「메모를 양식에 옮깁니다」). The class before 「일」·「점」 is every syllable closing in ㄴ or ㄹ, which is where an adnominal ending closes, so no ending is enumerated; 「할 일」 standing alone is a settled word and is left. **Enumerating adnominal endings always leaks** - matching only 「~하는 것」 lets 「기다린 것」·「손댄 것」·「바꾼 것」·「적은 것」·「만든 것」·「온 것」 all escape, which is how labels survive. Anchoring on the final 「것」 alone catches every ending. A noun clause inside a sentence continues as 「것이다」·「것입니다」·「것을」, so it does not end the string and is not caught. **How many more there are in the file is not counted** - a name is wrong from the first occurrence, and the segment-end anchor already separates a label from a noun clause inside a sentence, so counting would cut detection rather than raise precision. A threshold belongs to rules where 「once is normal and six times is a habit」 (`therefore-repeat` · `for-purpose` · `screen-speaks-repeat`), and this rule is not in that family. **With a threshold, the same defect is judged by how many others happen to sit beside it** - a string reported in a file with four occurrences stays silent, byte for byte identical, in a file with two",
       "find": [
-        "/[가-힣]\\s*것$/"
+        "/[가-힣]\\s*것(?:$| *\\|)/",
+        "/[간갈갠갤갼걀걘걜건걸겐겔견결곈곌곤골관괄괜괠괸괼굔굘군굴권궐궨궬귄귈균귤근글긘긜긴길깐깔깬깰꺈꺌꺤꺨껀껄껜껠껸껼꼔꼘꼰꼴꽌꽐꽨꽬꾄꾈꾠꾤꾼꿀꿘꿜꿴꿸뀐뀔뀬뀰끈끌끤끨낀낄난날낸낼냔냘냰냴넌널넨넬년녈녠녤논놀놘놜놴놸뇐뇔뇬뇰눈눌눤눨뉀뉄뉜뉠뉸뉼는늘늰늴닌닐단달댄댈댠댤댼덀던덜덴델뎐뎔뎬뎰돈돌돤돨됀됄된될됸됼둔둘둰둴뒌뒐뒨뒬듄듈든들듼딀딘딜딴딸땐땔땬땰떈떌떤떨뗀뗄뗜뗠뗸뗼똔똘똰똴뙌뙐뙨뙬뚄뚈뚠뚤뚼뛀뛘뛜뛴뛸뜐뜔뜬뜰띈띌띤띨란랄랜랠랸랼럔럘런럴렌렐련렬롄롈론롤롼뢀뢘뢜뢴뢸룐룔룬룰뤈뤌뤤뤨륀륄륜률른를릔릘린릴만말맨맬먄먈먠먤먼멀멘멜면멸몐몔몬몰뫈뫌뫤뫨묀묄묜묠문물뭔뭘뭰뭴뮌뮐뮨뮬믄믈믠믤민밀반발밴밸뱐뱔뱬뱰번벌벤벨변별볜볠본볼봔봘봰봴뵌뵐뵨뵬분불붠붤붼뷀뷘뷜뷴뷸븐블븬븰빈빌빤빨뺀뺄뺜뺠뺸뺼뻔뻘뻰뻴뼌뼐뼨뼬뽄뽈뽠뽤뽼뾀뾘뾜뾴뾸뿐뿔뿬뿰쀈쀌쀤쀨쁀쁄쁜쁠쁸쁼삔삘산살샌샐샨샬섄섈선설센셀션셜셴셸손솔솬솰쇈쇌쇤쇨숀숄순술숸숼쉔쉘쉰쉴슌슐슨슬싄싈신실싼쌀쌘쌜쌴쌸썐썔썬썰쎈쎌쎤쎨쏀쏄쏜쏠쏸쏼쐔쐘쐰쐴쑌쑐쑨쑬쒄쒈쒠쒤쒼쓀쓘쓜쓴쓸씐씔씬씰안알앤앨얀얄얜얠언얼엔엘연열옌옐온올완왈왠왤왼욀욘욜운울원월웬웰윈윌윤율은을읜읠인일잔잘잰잴쟌쟐쟨쟬전절젠젤젼졀졘졜존졸좐좔좬좰죈죌죤죨준줄줜줠줸줼쥔쥘쥰쥴즌즐즨즬진질짠짤짼쨀쨘쨜쨴쨸쩐쩔쩬쩰쪈쪌쪤쪨쫀쫄쫜쫠쫸쫼쬔쬘쬰쬴쭌쭐쭨쭬쮄쮈쮠쮤쮼쯀쯘쯜쯴쯸찐찔찬찰챈챌챤챨첀첄천철첸첼쳔쳘쳰쳴촌촐촨촬쵄쵈쵠쵤쵼춀춘출춴춸췐췔췬췰츈츌츤츨칀칄친칠칸칼캔캘캰캴컌컐컨컬켄켈켠켤켼콀콘콜콴콸쾐쾔쾬쾰쿈쿌쿤쿨퀀퀄퀜퀠퀸퀼큔큘큰클킌킐킨킬탄탈탠탤탼턀턘턜턴털텐텔텬텰톈톌톤톨퇀퇄퇜퇠퇸퇼툔툘툰툴퉌퉐퉨퉬튄튈튠튤튼틀틘틜틴틸판팔팬팰퍈퍌퍤퍨펀펄펜펠편펼폔폘폰폴퐌퐐퐨퐬푄푈푠푤푼풀풘풜풴풸퓐퓔퓬퓰픈플픤픨핀필한할핸핼햔햘햰햴헌헐헨헬현혈혠혤혼홀환활홴홸횐횔횬횰훈훌훤훨휀휄휜휠휸휼흔흘흰흴힌힐](?<!(?:^|\\s)할) (?:일|점)(?:$| *\\|)/",
+        "/[간갈갠갤갼걀걘걜건걸겐겔견결곈곌곤골관괄괜괠괸괼굔굘군굴권궐궨궬귄귈균귤근글긘긜긴길깐깔깬깰꺈꺌꺤꺨껀껄껜껠껸껼꼔꼘꼰꼴꽌꽐꽨꽬꾄꾈꾠꾤꾼꿀꿘꿜꿴꿸뀐뀔뀬뀰끈끌끤끨낀낄난날낸낼냔냘냰냴넌널넨넬년녈녠녤논놀놘놜놴놸뇐뇔뇬뇰눈눌눤눨뉀뉄뉜뉠뉸뉼는늘늰늴닌닐단달댄댈댠댤댼덀던덜덴델뎐뎔뎬뎰돈돌돤돨됀됄된될됸됼둔둘둰둴뒌뒐뒨뒬듄듈든들듼딀딘딜딴딸땐땔땬땰떈떌떤떨뗀뗄뗜뗠뗸뗼똔똘똰똴뙌뙐뙨뙬뚄뚈뚠뚤뚼뛀뛘뛜뛴뛸뜐뜔뜬뜰띈띌띤띨란랄랜랠랸랼럔럘런럴렌렐련렬롄롈론롤롼뢀뢘뢜뢴뢸룐룔룬룰뤈뤌뤤뤨륀륄륜률른를릔릘린릴만말맨맬먄먈먠먤먼멀멘멜면멸몐몔몬몰뫈뫌뫤뫨묀묄묜묠문물뭔뭘뭰뭴뮌뮐뮨뮬믄믈믠믤민밀반발밴밸뱐뱔뱬뱰번벌벤벨변별볜볠본볼봔봘봰봴뵌뵐뵨뵬분불붠붤붼뷀뷘뷜뷴뷸븐블븬븰빈빌빤빨뺀뺄뺜뺠뺸뺼뻔뻘뻰뻴뼌뼐뼨뼬뽄뽈뽠뽤뽼뾀뾘뾜뾴뾸뿐뿔뿬뿰쀈쀌쀤쀨쁀쁄쁜쁠쁸쁼삔삘산살샌샐샨샬섄섈선설센셀션셜셴셸손솔솬솰쇈쇌쇤쇨숀숄순술숸숼쉔쉘쉰쉴슌슐슨슬싄싈신실싼쌀쌘쌜쌴쌸썐썔썬썰쎈쎌쎤쎨쏀쏄쏜쏠쏸쏼쐔쐘쐰쐴쑌쑐쑨쑬쒄쒈쒠쒤쒼쓀쓘쓜쓴쓸씐씔씬씰안알앤앨얀얄얜얠언얼엔엘연열옌옐온올완왈왠왤왼욀욘욜운울원월웬웰윈윌윤율은을읜읠인일잔잘잰잴쟌쟐쟨쟬전절젠젤젼졀졘졜존졸좐좔좬좰죈죌죤죨준줄줜줠줸줼쥔쥘쥰쥴즌즐즨즬진질짠짤짼쨀쨘쨜쨴쨸쩐쩔쩬쩰쪈쪌쪤쪨쫀쫄쫜쫠쫸쫼쬔쬘쬰쬴쭌쭐쭨쭬쮄쮈쮠쮤쮼쯀쯘쯜쯴쯸찐찔찬찰챈챌챤챨첀첄천철첸첼쳔쳘쳰쳴촌촐촨촬쵄쵈쵠쵤쵼춀춘출춴춸췐췔췬췰츈츌츤츨칀칄친칠칸칼캔캘캰캴컌컐컨컬켄켈켠켤켼콀콘콜콴콸쾐쾔쾬쾰쿈쿌쿤쿨퀀퀄퀜퀠퀸퀼큔큘큰클킌킐킨킬탄탈탠탤탼턀턘턜턴털텐텔텬텰톈톌톤톨퇀퇄퇜퇠퇸퇼툔툘툰툴퉌퉐퉨퉬튄튈튠튤튼틀틘틜틴틸판팔팬팰퍈퍌퍤퍨펀펄펜펠편펼폔폘폰폴퐌퐐퐨퐬푄푈푠푤푼풀풘풜풴풸퓐퓔퓬퓰픈플픤픨핀필한할핸핼햔햘햰햴헌헐헨헬현혈혠혤혼홀환활홴홸횐횔횬횰훈훌훤훨휀휄휜휠휸휼흔흘흰흴힌힐](?<!(?:^|\\s)할) 일(?:입니다|이다|이며|이고)/"
       ],
-      "replace": "~할 일 · ~하는 값 · ~하는 화면 (무엇인지를 이름으로 적는다)",
+      "replace": "무엇인지를 이름으로 적는다: 역할 · 항목 · 값 · 화면 · 사항 · 차이 (「~하는 일」·「~할 점」으로 바꾸지 않는다)",
       "hit": [
         "지금 조치가 필요한 것",
         "타일이 아니라 표에 두는 것",
@@ -1733,14 +1735,26 @@
         "이름을 바꾼 것",
         "점검 대상을 만든 것",
         "새로 온 것",
-        "정해야 할 것"
+        "정해야 할 것",
+        "AI가 하는 일",
+        "폴더별로 맡기는 일",
+        "기록부에서 확인할 점",
+        "| 폴더 | 맡기는 일 | 결과물 |",
+        "| 구분 | 넣는 것 |",
+        "오늘 시연과 다른 점",
+        "실제로 한 회의의 메모를 양식에 옮기는 일입니다."
       ],
       "miss": [
         "흐르는 것과 쌓이는 것은 다르다",
         "하는 것을 막는다",
         "되는 것이 아니다",
         "폐쇄망이라 못 쓰는 것이 있다",
-        "그 판단이 사람의 것입니다"
+        "그 판단이 사람의 것입니다",
+        "오늘 할 일",
+        "맡길 일을 한 문장으로 씁니다",
+        "점검은 11월 3일",
+        "사이드바의 상태 점",
+        "AI의 역할"
       ],
       "lens": false,
       "lensReason": "빠진 형태가 「것」이라 렌즈에 넣으면 거의 모든 문장이 걸린다"
@@ -3967,7 +3981,7 @@
       "id": "copy-item-count",
       "scope": "universal",
       "severity": "warn",
-      "reason": "A document's copy stating how many items, chapters, topics, features or steps there are (「7개 항목」·「네 목차와 18개 세부 주제」·「다섯 상위 주제」·「두 제품」·「7대 특징」·「네 가지 방안」). The count adds nothing the list does not show, goes stale the moment an item is added or dropped, and reads as padding: name the things instead (「제품·단선도·송전망 항목으로 구성한다」) or drop the count (「목차와 각 목차의 세부 주제를 제공한다」). **A number that is a measurement, a specification, a limit or a period stays** (「유실 0건」·「24개월」·「최대 5개 항목까지」), and a numeral that is part of a name stays (「두 사람 승인」). The lens already reads spelled numerals as candidates; this rule adds the digit-and-counter form it missed (「7개 항목」 went through a sweep untouched).",
+      "reason": "A document's copy stating how many items, chapters, topics, features or steps there are (「7개 항목」·「네 목차와 18개 세부 주제」·「다섯 상위 주제」·「두 제품」·「7대 특징」·「네 가지 방안」). The count adds nothing the list does not show, goes stale the moment an item is added or dropped, and reads as padding: name the things instead (「제품·단선도·송전망 항목으로 구성한다」) or drop the count (「목차와 각 목차의 세부 주제를 제공한다」). **A number that is a measurement, a specification, a limit or a period stays** (「유실 0건」·「24개월」·「최대 5개 항목까지」), and a numeral that is part of a name stays (「두 사람 승인」). The lens already reads spelled numerals as candidates; this rule adds the digit-and-counter form it missed (「7개 항목」 went through a sweep untouched). A title or a label that counts its own material (「영수증 3장이 서류 3부가 되기까지」·「작업 창 하나, 일하는 AI 둘」) is `phrase-counts-material`.",
       "find": [
         "/(?<![0-9,.가-힣])(?<!(?:최대|최소|상한|하한|최고|최저) )[0-9]+개 (?:세부 |상위 )?(?:항목|목차|주제|기능|섹션|단계|요구사항)/",
         "/(?<![가-힣])(?:두|세|네|다섯|여섯|일곱|여덟|아홉|열) (?:가지|항목|목차|(?:상위 |세부 )?주제|제품|기능|단계|섹션)/",
@@ -3992,6 +4006,38 @@
         "세 번째 항목을 연다",
         "제품·단선도·송전망 항목으로 구성한다"
       ]
+    },
+    {
+      "id": "phrase-counts-material",
+      "scope": "universal",
+      "severity": "warn",
+      "reason": "A title, a label or a list item that counts its own material: 「영수증 3장이 서류 3부가 되기까지」 → 「영수증과 메모로 회의록·지출결의서 작성」, 「손글씨 답안 7장을 성적 엑셀로」 → 「손글씨 답안을 성적 엑셀로」, 「작업 창 하나, 일하는 AI 둘」 → 「작업 창과 일하는 AI」. It is the count `copy-item-count` bans, in the forms that rule cannot match: the digits sit on the material itself with no 항목 · 목차 · 주제 beside them, or the numeral comes after the noun. **The digit form is matched only in a phrase, and only when a particle follows the classifier** - a segment closing on a sentence ending is a body sentence, where the same digits are usually data or an instruction (「응시 7명의 평균은 87.1점이다」), and a bare 「국내 발표 5건」 in a cell is a figure. A phrase that opens on a chapter number (「3장 시스템 구성」), a limit (「최대 5명」) and a period (「24개월」) are left; 「둘 중 하나」 is a choice, not a count.",
+      "find": [
+        "/^(?!.*(?:다|요|줘|오|까)[^가-힣a-zA-Z0-9]*$)(?:.*[가-힣] )?(?<!(?:최대|최소|상한|하한|최고|최저) )[1-9][0-9]*(?:장|부|명|건|종|편|곳|개(?!월))(?:이|가|을|를|과|와|의|로|으로|에|도|은|는)(?: |$)/",
+        "/[가-힣](?<!중) (?:하나|둘|셋|넷)(?:,|$)/"
+      ],
+      "replace": null,
+      "hit": [
+        "영수증 3장이 서류 3부가 되기까지",
+        "손글씨 답안 7장을 성적 엑셀로",
+        "영수증 3장과 대충 적은 메모",
+        "작업 창 하나, 일하는 AI 둘"
+      ],
+      "miss": [
+        "3장 시스템 구성",
+        "로그 24개월 보관",
+        "최대 5명까지 초대",
+        "유실 0건",
+        "응시 7명의 평균은 87.1점이다",
+        "영수증 3장과 회의 메모를 바탕으로 양식을 채워 줘.",
+        "국내 발표 5건 · 국제 발표 1건",
+        "초과분 8,000원 × 3명은 연구책임자 부담",
+        "하나씩 확인한다",
+        "둘 중 하나",
+        "영수증과 메모로 회의록·지출결의서 작성"
+      ],
+      "lens": false,
+      "lensReason": "숫자와 단위는 본문에서 대부분 측정값이라 렌즈에 넣으면 데이터가 모두 후보가 된다"
     },
     {
       "id": "radio-signal-heard",
