@@ -106,6 +106,17 @@ decisions differ. One object keeps one name across the title, the body, the figu
   name is not an answer**: say who produces it, when it is approved, and what it proves.
   `감사 조치요구 이행 · 이력 통합관리` → 교체 판단부터 청구까지의 처리 근거를 한 이력으로 연결해
   조회할 수 있게 구축한다.
+- **A manual whose commands run in more than one place labels every command block with its place.**
+  When one procedure mixes Windows PowerShell, the Windows command prompt, a WSL or SSH shell, a
+  container shell, or an administrator and a normal window, the line directly above each fenced
+  block names where it runs (`▶ PowerShell(관리자)` · `▶ 명령 프롬프트` · `▶ Ubuntu(WSL)`), a
+  block that is file content names the file and where it is edited (`▶ 파일 \`.env\`(Ubuntu(WSL)에서
+  편집)`), and an output sample says it is output. A table near the top lists each label with how
+  to open that window and what its prompt looks like. A command quoted in a sentence or a
+  troubleshooting cell names its place in the same sentence. The block's language tag (`bash` ·
+  `bat`) is not the label: the reader does not see it, and `bash` alone cannot say WSL from a
+  container. A section heading that says 「Ubuntu에서」 once does not cover the next block after a
+  Windows step.
 - **A middle dot, a slash, an arrow, or a dash does not express a workflow.** They join field
   names, true alternatives, fixed compounds, and short peer items. When the value describes work,
   write the verb and the result: `동일 예약 검수 대기 전환 · 이중 생성 금지` → 작업을 완료하면 기존
