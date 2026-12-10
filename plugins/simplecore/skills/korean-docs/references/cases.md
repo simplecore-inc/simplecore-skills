@@ -95,5 +95,9 @@ work.
   only, and `rules` printed `0 errors · 1 files` over a module in which a planted double passive
   stood, while `check` flagged the planted glossary words in the same file. Read whole, the 21
   files of that directory held 3 errors and 7 warnings.
+- **A quoted key that ran forty lines** (`scripts/l10n.mjs`, `segmentsTsObject`): the key pattern
+  read lazily to the next quote a colon follows, so `['생각을 나누고.', '구조를 설계하고.'][page]`
+  became the start of a key ending at the colon of a ternary 38 lines below, and the copy was
+  dropped. It showed only because a test quoting the same line was flagged and its source was not.
 - **A catalogue counted as repetition** (`scripts/lib/doc-audit.mjs`, `contrastRecommendedRanges`):
   one document drew eleven warnings for `수 있습니다`, every one on the right of an arrow.

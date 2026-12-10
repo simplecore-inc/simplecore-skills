@@ -975,16 +975,13 @@ function segmentsWireframe(src) {
  */
 function segmentsTsObject(src) {
   const segments = [];
-  const quotedKeys = [];
-  // 'key' or "key" or bareKey, then a colon, then the value that follows it.
-  const keyAt = /(?:^|[\n,{])\s*(?:(['"])((?:[^\\]|\\.)*?)\1|([A-Za-z_$][\w$]*))\s*:/g;
+  // 'key' or "key" or bareKey, then a colon, then the value that follows it. A quoted key ends
+  // at its own closing quote on its own line: read lazily to the next quote that a colon
+  // follows, it ran from an array element to the colon of a ternary forty lines below.
+  const keyAt = /(?:^|[\n,{])\s*(?:(['"])((?:\\.|(?!\1)[^\\\n])*)\1|([A-Za-z_$][\w$]*))\s*:/g;
   let m;
   while ((m = keyAt.exec(src))) {
     const key = m[2] ?? m[3];
-    if (m[2] !== undefined) {
-      const open = m.index + m[0].indexOf(m[1]);
-      quotedKeys.push([open, open + m[2].length + 2]);
-    }
     let at = m.index + m[0].length;
     // Skip whitespace and comments between the colon and the value.
     for (;;) {
@@ -1022,7 +1019,9 @@ function segmentsTsObject(src) {
   const read = segments.map((s) => [s.start, s.end]);
   for (const [from, to] of hangulLiterals(src)) {
     if (read.some(([a, b]) => from < b && a < to)) continue;
-    if (quotedKeys.some(([a, b]) => from < b && a < to)) continue;
+    // A quoted object key: it opens an entry and a colon follows it. An operand of a ternary
+    // has a colon after it too, and a `?` before it.
+    if (/^.\s*:/.test(src.slice(to, to + 40)) && /(?:^|[{,])\s*$/.test(src.slice(Math.max(0, from - 200), from - 1))) continue;
     // A module specifier may be spelled in Hangul and is still a path, not copy.
     if (/(?:\bfrom|\bimport|\bimport\s*\(|\brequire\s*\()\s*$/.test(src.slice(Math.max(0, from - 20), from - 1))) continue;
     segments.push(segment(from, to, src.slice(from, to), `L${src.slice(0, from).split("\n").length}`));
@@ -1036,8 +1035,13 @@ function segmentsTsObject(src) {
  * A single- or double-quoted literal ends on its own line, so a quote that is not a string
  * delimiter (inside a regex literal, an apostrophe in markup text) costs that line and never
  * the rest of the file.
+ *
+ * A template literal whose placeholders are plain expressions (`${name}님이 승인했습니다.`)
+ * is one sentence with placeholders and is returned whole. One whose placeholders hold string
+ * literals (`${english ? "Name" : "이름"}: ${value}`) is code that assembles text: its
+ * text parts are returned one by one and its placeholders are read as source.
  */
-function hangulLiterals(src) {
+function hangulLiterals(src, base = 0) {
   const out = [];
   let i = 0;
   while (i < src.length) {
@@ -1052,21 +1056,86 @@ function hangulLiterals(src) {
       i = end === -1 ? src.length : end + 2;
       continue;
     }
-    if (c === "'" || c === '"' || c === "`") {
+    if (c === "'" || c === '"') {
       const from = i + 1;
       let j = from;
-      while (j < src.length && src[j] !== c && (c === "`" || src[j] !== "\n")) j += src[j] === "\\" ? 2 : 1;
+      while (j < src.length && src[j] !== c && src[j] !== "\n") j += src[j] === "\\" ? 2 : 1;
       if (j < src.length && src[j] === c) {
-        if (HANGUL.test(src.slice(from, j))) out.push([from, j]);
+        if (HANGUL.test(src.slice(from, j))) out.push([base + from, base + j]);
         i = j + 1;
       } else {
         i = from;
       }
       continue;
     }
+    if (c === "`") {
+      const { end, holes } = templateShape(src, i + 1);
+      if (end === -1) {
+        i += 1;
+        continue;
+      }
+      if (!holes.some(([a, b]) => /['"`]/.test(src.slice(a, b)))) {
+        if (HANGUL.test(src.slice(i + 1, end))) out.push([base + i + 1, base + end]);
+      } else {
+        let at = i + 1;
+        for (const [a, b] of holes) {
+          if (HANGUL.test(src.slice(at, a - 2))) out.push([base + at, base + a - 2]);
+          out.push(...hangulLiterals(src.slice(a, b), base + a));
+          at = b + 1;
+        }
+        if (HANGUL.test(src.slice(at, end))) out.push([base + at, base + end]);
+      }
+      i = end + 1;
+      continue;
+    }
     i += 1;
   }
   return out;
+}
+
+/**
+ * Where the template literal whose body starts at `start` ends, and the range of the source
+ * inside each of its `${ }` placeholders. `end` is -1 when the literal never closes.
+ */
+function templateShape(src, start) {
+  const holes = [];
+  let i = start;
+  while (i < src.length) {
+    if (src[i] === "\\") {
+      i += 2;
+      continue;
+    }
+    if (src[i] === "`") return { end: i, holes };
+    if (src[i] === "$" && src[i + 1] === "{") {
+      const from = i + 2;
+      let depth = 1;
+      let j = from;
+      while (j < src.length && depth > 0) {
+        const c = src[j];
+        if (c === "'" || c === '"') {
+          let k = j + 1;
+          while (k < src.length && src[k] !== c && src[k] !== "\n") k += src[k] === "\\" ? 2 : 1;
+          j = k + 1;
+          continue;
+        }
+        if (c === "`") {
+          const inner = templateShape(src, j + 1);
+          if (inner.end === -1) return { end: -1, holes };
+          j = inner.end + 1;
+          continue;
+        }
+        if (c === "{") depth += 1;
+        if (c === "}") depth -= 1;
+        j += 1;
+      }
+      if (depth > 0) return { end: -1, holes };
+      holes.push([from, j - 1]);
+      i = j;
+      continue;
+    }
+    i += 1;
+  }
+  return { end: -1, holes };
 }
 
 /**
@@ -1731,6 +1800,20 @@ const EXTRACTOR_CASES = [
     of: () => segmentsTsObject,
     src: "const ko = {\n  '저장 버튼': '저장',\n  // '주석의 문구'\n  note: t('안내') + '입니다',\n};",
     want: ["저장", "안내", "입니다"],
+  },
+  {
+    // Read lazily, a quoted key ran from the first array element to the colon of the ternary
+    // below it, and the copy between them was dropped as part of a key.
+    what: "ts: a ternary's colon makes neither operand a key and hides no literal above it",
+    of: () => segmentsTsObject,
+    src: "const line = ['생각을 나눕니다.', '구조를 설계합니다.'][page];\nconst tone = odd ? 'yellow' : 'blue';\nconst label = saved ? '저장됨' : '저장';",
+    want: ["생각을 나눕니다.", "구조를 설계합니다.", "저장됨", "저장"],
+  },
+  {
+    what: "ts: a template with plain placeholders is one sentence, one that holds strings is read part by part",
+    of: () => segmentsTsObject,
+    src: "const a = `${name}님이 승인했습니다.`;\nconst b = `${english ? 'Name' : '이름'}: ${value || '-'} 님`;",
+    want: ["${name}님이 승인했습니다.", "이름", " 님"],
   },
   {
     what: "ts: a module specifier spelled in Hangul is a path, not copy",
