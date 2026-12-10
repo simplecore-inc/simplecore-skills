@@ -168,9 +168,13 @@ and labels may straddle their borders, so they are exempt from
 `ARROW-THROUGH-BOX`, `ARROWHEAD-IN-BOX`, `LABEL-OCCLUSION`, and
 container↔child `OVERLAP` pairing - while a card that merely contains its own
 badge/footer chips still counts as a node. XML comments are stripped before
-scanning, `<text>` with `transform` positioning is skipped (its x/y are not
-canvas coordinates), and tspan-based text (mermaid output) is measured by its
-widest tspan run. A **label mask** is a rect no taller than 28px, with corners
+scanning. A group moved with `transform="translate(...)"` and a nested `<svg>`
+placed with x and y are rewritten into canvas coordinates first, so two figures
+stacked that way are judged where they are drawn; a scale, a rotation, a
+matrix, and a nested `<svg>` whose viewBox rescales it are left as written. An
+element with its own `transform` is skipped (its x/y are not canvas
+coordinates), and tspan-based text (mermaid output) is measured by its widest
+tspan run. A **label mask** is a rect no taller than 28px, with corners
 under 8, that holds a label and no other rect; the four mask rows judge where
 one sits.
 

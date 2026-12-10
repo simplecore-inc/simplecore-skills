@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import os
+import xml.etree.ElementTree as ET
 
 import lintrules
 from svglogo import opaque_view
@@ -114,6 +115,135 @@ def _iter_texts(svg):
             txt = html.unescape(re.sub(r'<[^>]+>', '', inner))
         if txt.strip():
             yield a, txt
+
+
+_SVG_NS = "http://www.w3.org/2000/svg"
+_TRANSLATE = re.compile(
+    r'^\s*translate\(\s*([\-+\d.eE]+)(?:[\s,]+([\-+\d.eE]+))?\s*\)\s*$')
+_NUMBER = r'[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?'
+# a definition is drawn where something refers to it, not where it is written
+_NOT_DRAWN_IN_PLACE = {"defs", "marker", "symbol", "pattern", "clipPath", "mask",
+                       "linearGradient", "radialGradient", "style", "filter"}
+
+
+def _num(value):
+    return f'{value:.4f}'.rstrip('0').rstrip('.') or '0'
+
+
+def _shift_path(d, dx, dy):
+    """A path with every absolute coordinate moved by (dx, dy).
+
+    Relative commands keep their offsets; the first pair of a leading lowercase
+    m is absolute, as the format defines it.
+    """
+    out = []
+    first = True
+    for cmd, args in re.findall(r'([A-Za-z])([^A-Za-z]*)', d):
+        nums = [float(v) for v in re.findall(_NUMBER, args)]
+        if cmd.isupper():
+            upper = cmd
+            if upper in "MLT":
+                nums = [v + (dx if i % 2 == 0 else dy) for i, v in enumerate(nums)]
+            elif upper == "H":
+                nums = [v + dx for v in nums]
+            elif upper == "V":
+                nums = [v + dy for v in nums]
+            elif upper in "CSQ":
+                nums = [v + (dx if i % 2 == 0 else dy) for i, v in enumerate(nums)]
+            elif upper == "A":
+                nums = [v + (dx if i % 7 == 5 else dy if i % 7 == 6 else 0)
+                        for i, v in enumerate(nums)]
+        elif first and cmd == "m" and len(nums) >= 2:
+            nums = [nums[0] + dx, nums[1] + dy] + nums[2:]
+        first = False
+        out.append(cmd + ' '.join(_num(v) for v in nums))
+    return ' '.join(out)
+
+
+def _bake_translations(svg):
+    """The source with translated groups and placed nested svgs written in canvas coordinates.
+
+    Every check reads x and y as canvas coordinates. A group moved with
+    transform="translate(...)", or a nested <svg> placed with x and y, keeps its
+    children in its own coordinates, so two figures stacked that way were
+    judged as if drawn on top of each other. A scale, a rotation or a matrix
+    cannot be folded into x and y: such a subtree is left as written, and so is
+    a nested <svg> whose viewBox rescales it. The source comes back untouched
+    when it holds neither a translation nor a nested <svg>.
+    """
+    if 'translate(' not in svg and len(re.findall(r'<svg\b', svg)) < 2:
+        return svg
+    try:
+        root = ET.fromstring(re.sub(r'^\s*<\?xml[^>]*\?>', '', svg))
+    except ET.ParseError:
+        return svg
+
+    def local(el):
+        return el.tag.rsplit('}', 1)[-1] if isinstance(el.tag, str) else ''
+
+    def move(el, key, by):
+        # only a coordinate the source wrote is moved: a check that passes over
+        # an element for lacking one keeps passing over it
+        value = el.get(key)
+        if value is None:
+            return
+        try:
+            el.set(key, ' '.join(_num(float(v) + by) for v in re.split(r'[\s,]+', value.strip()) if v))
+        except ValueError:
+            pass  # a length with a unit or a percentage is not a canvas number
+
+    def shift(el, name, dx, dy):
+        if name in ("rect", "image", "use", "foreignObject", "text", "tspan"):
+            move(el, "x", dx)
+            move(el, "y", dy)
+        elif name == "line":
+            for key, by in (("x1", dx), ("x2", dx), ("y1", dy), ("y2", dy)):
+                move(el, key, by)
+        elif name in ("circle", "ellipse"):
+            move(el, "cx", dx)
+            move(el, "cy", dy)
+        elif name in ("polygon", "polyline") and el.get("points"):
+            nums = [float(v) for v in re.findall(_NUMBER, el.get("points"))]
+            el.set("points", ' '.join(_num(v + (dx if i % 2 == 0 else dy)) for i, v in enumerate(nums)))
+        elif name == "path" and el.get("d"):
+            el.set("d", _shift_path(el.get("d"), dx, dy))
+
+    def walk(el, dx, dy, is_root=False):
+        name = local(el)
+        if name in _NOT_DRAWN_IN_PLACE:
+            return
+        if name == "svg" and not is_root:
+            box = el.get("viewBox")
+            try:
+                if box is not None:
+                    x0, y0, w, h = (float(v) for v in re.split(r'[\s,]+', box.strip()))
+                    if x0 or y0 or abs(float(el.get("width")) - w) > 0.01 or abs(float(el.get("height")) - h) > 0.01:
+                        return
+                dx += float(el.get("x", "0"))
+                dy += float(el.get("y", "0"))
+            except (TypeError, ValueError):
+                return
+            el.tag = el.tag[:-3] + "g"
+            for key in ("x", "y", "width", "height", "viewBox"):
+                el.attrib.pop(key, None)
+        elif el.get("transform") is not None:
+            if name != "g":
+                return  # an element placed by its own transform is skipped by the checks
+            moved = _TRANSLATE.match(el.get("transform"))
+            if not moved:
+                return
+            dx += float(moved.group(1))
+            dy += float(moved.group(2) or 0)
+            del el.attrib["transform"]
+        elif dx or dy:
+            shift(el, name, dx, dy)
+        for child in el:
+            walk(child, dx, dy)
+
+    walk(root, 0.0, 0.0, is_root=True)
+    ET.register_namespace("", _SVG_NS)
+    ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
+    return ET.tostring(root, encoding="unicode")
 
 
 def _rel_path_points(d):
@@ -347,6 +477,8 @@ def lint(svg_path):
     # fallback drops text-decoration, and every geometry check below would
     # otherwise read it as a connector touching the label
     svg = re.sub(r'<line\b[^>]*\bdata-underline="[^"]*"[^>]*/>', '', svg)
+    # children of a translated group are judged where they are drawn
+    svg = _bake_translations(svg)
     W, H = _root_dims(svg)
     issues = []
 

@@ -213,6 +213,49 @@ class StackInsideFrame(unittest.TestCase):
         self.assertIn("FRAME-PADDING-UNEVEN", _lint(self.FRAME + self.sheet(False) + self.BOX))
 
 
+class TranslatedGroups(unittest.TestCase):
+    """Children of a translated group, or of a placed nested svg, are judged where they are drawn."""
+
+    CARD = ('<rect x="40" y="40" width="300" height="90" rx="8" fill="#fff" stroke="#1b4a9c" stroke-width="1.9"/>'
+            '<text x="60" y="94" font-size="24">Request</text>')
+    # written over the first card in its own coordinates, so only the translation keeps them apart
+    OTHER = ('<rect x="100" y="60" width="300" height="90" rx="8" fill="#fff" stroke="#1b4a9c" stroke-width="1.9"/>'
+             '<text x="120" y="114" font-size="24">Result</text>')
+
+    def test_two_cards_apart_by_translation_pass(self):
+        body = self.CARD + f'<g transform="translate(0,140)">{self.OTHER}</g>'
+        self.assertNotIn("OVERLAP", _lint(body))
+
+    def test_two_cards_apart_by_nested_svg_pass(self):
+        body = self.CARD + f'<svg x="0" y="140" width="440" height="200">{self.OTHER}</svg>'
+        self.assertNotIn("OVERLAP", _lint(body))
+
+    def test_a_translation_onto_the_other_card_still_fails(self):
+        apart = ('<rect x="40" y="200" width="300" height="90" rx="8" fill="#fff" stroke="#1b4a9c" stroke-width="1.9"/>'
+                 '<text x="60" y="254" font-size="24">Result</text>')
+        body = self.CARD + f'<g transform="translate(60,-140)">{apart}</g>'
+        self.assertIn("OVERLAP", _lint(body))
+
+    def test_path_line_and_circle_move_with_their_group(self):
+        moved = audit._bake_translations(svg(
+            '<g transform="translate(10 20)"><path d="M 1 2 H 5 V 6 l 3 3 Z"/>'
+            '<line x1="0" y1="0" x2="4" y2="4"/><circle cx="1" cy="1" r="3"/>'
+            '<rect x="2" y="3" width="5" height="5"/><rect width="9" height="9"/></g>'))
+        for expected in ('d="M11 22 H15 V26 l3 3 Z"', 'x1="10" y1="20" x2="14" y2="24"',
+                         'cx="11" cy="21"', 'x="12" y="23"', '<rect width="9" height="9"'):
+            self.assertIn(expected, moved)
+        self.assertNotIn("transform", moved)
+
+    def test_a_scaled_group_is_left_as_written(self):
+        source = svg('<g transform="scale(2)"><rect x="1" y="2" width="5" height="5"/></g>')
+        self.assertIn('transform="scale(2)"', audit._bake_translations(source))
+        self.assertIn('x="1" y="2"', audit._bake_translations(source))
+
+    def test_a_source_without_translation_comes_back_untouched(self):
+        source = svg(self.CARD)
+        self.assertIs(audit._bake_translations(source), source)
+
+
 class DeclaredUnderline(unittest.TestCase):
     """An underline drawn as a line is part of its words, once it says so."""
 
