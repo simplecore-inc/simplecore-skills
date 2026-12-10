@@ -1039,9 +1039,11 @@ function segmentsTsObject(src) {
  * A template literal whose placeholders are plain expressions (`${name}님이 승인했습니다.`)
  * is one sentence with placeholders and is returned whole. One whose placeholders hold string
  * literals (`${english ? "Name" : "이름"}: ${value}`) is code that assembles text: its
- * text parts are returned one by one and its placeholders are read as source.
+ * text parts are returned one by one and its placeholders are read as source. A piece of such
+ * a template that is only punctuation (the `: ` between two parts, a dash given as a fallback
+ * value) is returned with the Korean it joins.
  */
-function hangulLiterals(src, base = 0) {
+function hangulLiterals(src, base = 0, joinsKorean = false) {
   const out = [];
   let i = 0;
   while (i < src.length) {
@@ -1061,7 +1063,7 @@ function hangulLiterals(src, base = 0) {
       let j = from;
       while (j < src.length && src[j] !== c && src[j] !== "\n") j += src[j] === "\\" ? 2 : 1;
       if (j < src.length && src[j] === c) {
-        if (HANGUL.test(src.slice(from, j))) out.push([base + from, base + j]);
+        if (isCopyPiece(src.slice(from, j), joinsKorean)) out.push([base + from, base + j]);
         i = j + 1;
       } else {
         i = from;
@@ -1077,13 +1079,14 @@ function hangulLiterals(src, base = 0) {
       if (!holes.some(([a, b]) => /['"`]/.test(src.slice(a, b)))) {
         if (HANGUL.test(src.slice(i + 1, end))) out.push([base + i + 1, base + end]);
       } else {
+        const korean = joinsKorean || HANGUL.test(src.slice(i + 1, end));
         let at = i + 1;
         for (const [a, b] of holes) {
-          if (HANGUL.test(src.slice(at, a - 2))) out.push([base + at, base + a - 2]);
-          out.push(...hangulLiterals(src.slice(a, b), base + a));
+          if (isCopyPiece(src.slice(at, a - 2), korean)) out.push([base + at, base + a - 2]);
+          out.push(...hangulLiterals(src.slice(a, b), base + a, korean));
           at = b + 1;
         }
-        if (HANGUL.test(src.slice(at, end))) out.push([base + at, base + end]);
+        if (isCopyPiece(src.slice(at, end), korean)) out.push([base + at, base + end]);
       }
       i = end + 1;
       continue;
@@ -1091,6 +1094,15 @@ function hangulLiterals(src, base = 0) {
     i += 1;
   }
   return out;
+}
+
+/**
+ * True for a piece that holds Hangul, and for a piece made only of punctuation when the template
+ * around it holds Hangul: that piece is the punctuation of the Korean it joins, while an English
+ * word beside it is still not copy.
+ */
+function isCopyPiece(text, joinsKorean) {
+  return HANGUL.test(text) || (joinsKorean && /\S/.test(text) && !/[\p{L}\p{N}]/u.test(text));
 }
 
 /**
@@ -1813,7 +1825,15 @@ const EXTRACTOR_CASES = [
     what: "ts: a template with plain placeholders is one sentence, one that holds strings is read part by part",
     of: () => segmentsTsObject,
     src: "const a = `${name}님이 승인했습니다.`;\nconst b = `${english ? 'Name' : '이름'}: ${value || '-'} 님`;",
-    want: ["${name}님이 승인했습니다.", "이름", " 님"],
+    want: ["${name}님이 승인했습니다.", "이름", ": ", "-", " 님"],
+  },
+  {
+    // Read part by part, the fallback dash stopped being read although the template read whole
+    // had shown it to the rule that bans the character.
+    what: "ts: punctuation a Korean template assembles is read with it, the English beside it is not",
+    of: () => segmentsTsObject,
+    src: "const line = `${english ? 'Organization' : '회사·기관'}: ${organization || '\u2014'}`;\nconst path = `${base}/${english ? 'en' : 'ko'}`;",
+    want: ["회사·기관", ": ", "\u2014"],
   },
   {
     what: "ts: a module specifier spelled in Hangul is a path, not copy",

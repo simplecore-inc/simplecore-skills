@@ -99,5 +99,9 @@ work.
   read lazily to the next quote a colon follows, so `['생각을 나누고.', '구조를 설계하고.'][page]`
   became the start of a key ending at the colon of a ternary 38 lines below, and the copy was
   dropped. It showed only because a test quoting the same line was flagged and its source was not.
+- **A fallback dash that stopped being read** (`scripts/l10n.mjs`, `hangulLiterals`): once a
+  text-assembling template was read part by part, the em dash (U+2014) it used for an empty value
+  was a literal without Hangul and was skipped, though the same template read whole had been flagged for
+  it. The error count stayed the same because another finding appeared in the same run.
 - **A catalogue counted as repetition** (`scripts/lib/doc-audit.mjs`, `contrastRecommendedRanges`):
   one document drew eleven warnings for `수 있습니다`, every one on the right of an arrow.

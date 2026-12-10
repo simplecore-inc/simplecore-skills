@@ -254,7 +254,8 @@ audit:
   argument, a class name), a module specifier, a quoted key and a comment are not read. A template
   literal whose placeholders are plain expressions is one segment with placeholders; one whose
   placeholders hold string literals is code that assembles text, so its text parts are read one by
-  one and the placeholders as source. So a content
+  one and the placeholders as source. A piece of such a template that is only punctuation (the
+  `: ` between two parts, a dash given as a fallback value) is read with the Korean it joins. So a content
   module that writes its copy through a localising helper is judged when `rules` · `suspects` ·
   `lens` are pointed at it, and its files are named in the project's check list like any other
   Korean kept in source.
