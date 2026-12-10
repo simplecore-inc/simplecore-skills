@@ -248,6 +248,13 @@ audit:
   figure generator, whose docstrings carry each figure's claim in the document's own words and are
   read as that claim during a review. A project in that position names the paths in its own check
   list and runs them, because the repository sweep will not ([cases.md](cases.md)).
+- **What the `ts` reader returns.** The string values of an object literal, and every other string
+  literal that holds Hangul: a call argument (`l("한국어", "English")`, `t("저장")`) or an array
+  element, keyed by its line. A literal without Hangul outside a `key:` position (the English
+  argument, a class name), a module specifier, a quoted key and a comment are not read. So a content
+  module that writes its copy through a localising helper is judged when `rules` · `suspects` ·
+  `lens` are pointed at it, and its files are named in the project's check list like any other
+  Korean kept in source.
 - It checks only in a project that has a glossary (`.claude/GLOSSARY.md` or `GLOSSARY.md`). No
   glossary means write-time checking is off entirely.
 - A document changed through `Bash` - `node` · `python` · `sed` · a heredoc - never passes the hook.

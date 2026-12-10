@@ -90,5 +90,10 @@ work.
   drowned the real findings in one `_plans` tree; one repository that turned `untranslated` off
   still got 114 hits from `audit` and lost two real particle errors among them; one deck's 47
   chapter files reported 12,833 lines of code as untranslated.
+- **Copy passed as a call argument** (`scripts/l10n.mjs`, `segmentsTsObject`): one site's content
+  modules wrote every sentence as `l("한국어", "English")`, the `ts` reader returned object values
+  only, and `rules` printed `0 errors · 1 files` over a module in which a planted double passive
+  stood, while `check` flagged the planted glossary words in the same file. Read whole, the 21
+  files of that directory held 3 errors and 7 warnings.
 - **A catalogue counted as repetition** (`scripts/lib/doc-audit.mjs`, `contrastRecommendedRanges`):
   one document drew eleven warnings for `수 있습니다`, every one on the right of an arrow.

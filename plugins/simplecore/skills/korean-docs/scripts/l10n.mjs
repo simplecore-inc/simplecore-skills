@@ -964,14 +964,27 @@ function segmentsWireframe(src) {
  *
  * Only quoted string values are returned. Keys, comments, imports and the `as const`
  * tail are not copy and must not reach a rule.
+ *
+ * Copy also arrives where no `key:` precedes it: a call argument (`l("한국어", "English")`,
+ * `t("저장")`) or an array element. A content module written through a localising helper
+ * holds nothing else, and read as an object alone it yields no segment, so `rules` prints
+ * `0 errors · 1 files` over copy no rule saw. Every other string literal that holds Hangul
+ * is therefore returned as well, keyed by its line. A literal without Hangul stays out: an
+ * import path, a class name or the English argument is not Korean copy, and `audit` would
+ * report each one as untranslated.
  */
 function segmentsTsObject(src) {
   const segments = [];
+  const quotedKeys = [];
   // 'key' or "key" or bareKey, then a colon, then the value that follows it.
   const keyAt = /(?:^|[\n,{])\s*(?:(['"])((?:[^\\]|\\.)*?)\1|([A-Za-z_$][\w$]*))\s*:/g;
   let m;
   while ((m = keyAt.exec(src))) {
     const key = m[2] ?? m[3];
+    if (m[2] !== undefined) {
+      const open = m.index + m[0].indexOf(m[1]);
+      quotedKeys.push([open, open + m[2].length + 2]);
+    }
     let at = m.index + m[0].length;
     // Skip whitespace and comments between the colon and the value.
     for (;;) {
@@ -1006,7 +1019,54 @@ function segmentsTsObject(src) {
     }
     keyAt.lastIndex = Math.max(keyAt.lastIndex, at);
   }
-  return segments;
+  const read = segments.map((s) => [s.start, s.end]);
+  for (const [from, to] of hangulLiterals(src)) {
+    if (read.some(([a, b]) => from < b && a < to)) continue;
+    if (quotedKeys.some(([a, b]) => from < b && a < to)) continue;
+    // A module specifier may be spelled in Hangul and is still a path, not copy.
+    if (/(?:\bfrom|\bimport|\bimport\s*\(|\brequire\s*\()\s*$/.test(src.slice(Math.max(0, from - 20), from - 1))) continue;
+    segments.push(segment(from, to, src.slice(from, to), `L${src.slice(0, from).split("\n").length}`));
+  }
+  return segments.sort((a, b) => a.start - b.start);
+}
+
+/**
+ * The content range of every string literal in `src` that holds Hangul, comments skipped.
+ *
+ * A single- or double-quoted literal ends on its own line, so a quote that is not a string
+ * delimiter (inside a regex literal, an apostrophe in markup text) costs that line and never
+ * the rest of the file.
+ */
+function hangulLiterals(src) {
+  const out = [];
+  let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (c === "/" && src[i + 1] === "/") {
+      const nl = src.indexOf("\n", i);
+      i = nl === -1 ? src.length : nl + 1;
+      continue;
+    }
+    if (c === "/" && src[i + 1] === "*") {
+      const end = src.indexOf("*/", i + 2);
+      i = end === -1 ? src.length : end + 2;
+      continue;
+    }
+    if (c === "'" || c === '"' || c === "`") {
+      const from = i + 1;
+      let j = from;
+      while (j < src.length && src[j] !== c && (c === "`" || src[j] !== "\n")) j += src[j] === "\\" ? 2 : 1;
+      if (j < src.length && src[j] === c) {
+        if (HANGUL.test(src.slice(from, j))) out.push([from, j]);
+        i = j + 1;
+      } else {
+        i = from;
+      }
+      continue;
+    }
+    i += 1;
+  }
+  return out;
 }
 
 /**
@@ -1656,6 +1716,27 @@ const EXTRACTOR_CASES = [
     // The first run stops at `<code>` in the middle of its own sentence, so it carries
     // the boundary that is really there rather than looking like the end of a label.
     wantAfter: [" ", "", ""],
+  },
+  {
+    // A content module written through a localising helper has no `key: "value"` at all: every
+    // sentence is an argument. Read as an object alone it yields nothing, and `rules` then
+    // prints `0 errors · 1 files` over copy no rule saw.
+    what: "ts: Korean passed as a call argument or an array element is read, the English beside it is not",
+    of: () => segmentsTsObject,
+    src: "export const p = { title: 'Report', summary: l('값을 저장합니다.', 'Saves the value.'), tags: ['전력', 'grid'] };",
+    want: ["Report", "값을 저장합니다.", "전력"],
+  },
+  {
+    what: "ts: an object value is read once, and a quoted key and a comment are not copy",
+    of: () => segmentsTsObject,
+    src: "const ko = {\n  '저장 버튼': '저장',\n  // '주석의 문구'\n  note: t('안내') + '입니다',\n};",
+    want: ["저장", "안내", "입니다"],
+  },
+  {
+    what: "ts: a module specifier spelled in Hangul is a path, not copy",
+    of: () => segmentsTsObject,
+    src: "import a from './문구-목록';\nconst b = await import('./화면');\nconst c = t('화면을 엽니다.');",
+    want: ["화면을 엽니다."],
   },
   {
     what: "markdown: front matter opening on the first line is excluded",
