@@ -124,6 +124,7 @@ standard is in `references/response-style.md`.
 | 여러분 | (생략) | 오류 | a literal "you" |
 | 우리는, 우리가, 저희 | (생략 또는 문장 재구성) | 오류 | a literal "we" |
 | 디폴트 | 기본값, 기본 | 오류 | a transliterated "default" |
+| 차림표 | 메뉴, 목록, 선택 목록 | 오류 | a restaurant's bill of fare, written for a software menu or a list of choices: 「차림표에서 고른다」 is 「목록에서 고른다」. A document about food service turns this off through `## 기본 규칙 예외` |
 | 레버리지 | 활용 | 오류 | a transliterated "leverage". In finance it is the settled term, so those documents disable it with a base-rule exception |
 | 하니스, 하네스 | 실행 환경 | 오류 | a transliterated "harness". Depending on context: 런타임, 제어 계층, 테스트 실행 환경, 평가 파이프라인. A document about physical equipment (a safety harness) disables it with a base-rule exception |
 | /소비(?![자세])/ | 사용, 사용량 | 오류 | a literal "consume". 「소비세」 is a tax name (Japan's consumption tax, Korea's 개별소비세) and stays. **Excluding 「소비자」 here does not mean it is allowed** - the word splits into two meanings that a word-level rule cannot judge, and the rule pack's `software-consumer` catches calling an API or event consumer a 「소비자」 (the economics 소비자 of 소비자물가 · 소비자 보호 is legitimate and stays). A messaging domain where it is settled disables this with an exception |

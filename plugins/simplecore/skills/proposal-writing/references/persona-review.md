@@ -36,6 +36,26 @@ knows what the prompt has to settle.
   the pages at print size, and an information-design expert who judges the figures and
   the reading rhythm. All five review every item and every page; the specialism sets the
   depth. None is presented as a real external expert.
+- **A reader without the source, when the thing is used without it.** A screen, a manual
+  or a hand-out drawn from a design document is used by people who never read that
+  document, and a reviewer who holds it reads every word through it: a column name copied
+  from one of its tables, or a term it coined, looks clear to all five. Add a reader who is
+  given the rendered text and the pictures and nothing else (no source document, no
+  explanatory notes, no code), and say in the brief that opening any of them voids the
+  test. For each screen the reader writes one sentence saying what it is for before reading
+  on, gives a verdict (understood, partly, not understood), and lists each obstacle with
+  the exact string, what cannot be told from it, what would have made it clear, and a
+  weight: 막힘 (cannot use the screen, or would act wrongly), 느림 (works it out with
+  effort), 사소 (a small doubt). A term an earlier screen taught is not an obstacle later,
+  so the reader takes the screens in the order a user meets them, and a large set is split
+  between two readers along that order. The reader is not shown the settled list, so an
+  obstacle that repeats a recorded decline is matched to its reason at consolidation and
+  not counted again. In one review of 103 wireframe screens, nine rounds of reviewers who
+  held the design document never reported that a screen could not be understood without
+  it; two such readers then reported 6 막힘, 41 느림 and 67 사소 in one round. The fix that
+  lasts is mechanical: each term of the source that a screen shows carries its meaning on
+  that screen as one shared string, and the build fails where the term appears without it
+  (`simplix:mockup`, 「A screen is read without the design document」).
 - **Every reviewer opens the figures at full size, and the brief has to say so.** A
   figure's smallest label prints at a few points; in a rendered page it is a grey shape,
   and a reviewer who reads it there and moves on has not reviewed it while believing they
