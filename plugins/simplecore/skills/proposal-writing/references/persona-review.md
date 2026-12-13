@@ -56,6 +56,15 @@ knows what the prompt has to settle.
   lasts is mechanical: each term of the source that a screen shows carries its meaning on
   that screen as one shared string, and the build fails where the term appears without it
   (`simplix:mockup`, 「A screen is read without the design document」).
+- **Every round's fixes are ticked by fresh agents, and the tick's count is the one reported.**
+  The author's worklist says what was meant to change; only a reader who opens the result says
+  what did. Hand each finding to the tick in full (not a summary), with the author's note on
+  how it was handled, and let the tick use four verdicts: fixed, partly, not fixed, and wrong
+  (the fix introduced an error). One round's author counted 254 of 263 items fixed; the tick
+  observed 235 fixed, 29 partly and 2 wrong, and both wrong items came from one correction
+  that fixed a number in the places named and broke the same quantity in two places nobody
+  named. Report the observed counts, and when a fix changes how a quantity is computed, check
+  every place that prints the quantity, not the places the finding listed.
 - **Every reviewer opens the figures at full size, and the brief has to say so.** A
   figure's smallest label prints at a few points; in a rendered page it is a grey shape,
   and a reviewer who reads it there and moves on has not reviewed it while believing they
