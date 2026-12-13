@@ -60,11 +60,19 @@ knows what the prompt has to settle.
   The author's worklist says what was meant to change; only a reader who opens the result says
   what did. Hand each finding to the tick in full (not a summary), with the author's note on
   how it was handled, and let the tick use four verdicts: fixed, partly, not fixed, and wrong
-  (the fix introduced an error). One round's author counted 254 of 263 items fixed; the tick
-  observed 235 fixed, 29 partly and 2 wrong, and both wrong items came from one correction
+  (the fix introduced an error). One round's author counted 254 of 275 items fixed; the tick
+  observed 235 fixed, 29 partly and 2 wrong and left 9 unticked, and both wrong items came from one correction
   that fixed a number in the places named and broke the same quantity in two places nobody
   named. Report the observed counts, and when a fix changes how a quantity is computed, check
   every place that prints the quantity, not the places the finding listed.
+- **The author's note names every item, and a fix is checked when it is made.** An item the
+  note leaves out is read by the tick as claimed fixed: in one round 43 of 76 reading-test
+  items were absent from the note and the tick found none of them changed. So the note lists
+  each item as fixed (with the page) or not adopted (with the reason). And when rounds stop
+  converging because each fix pass seeds the next round's findings, the check moves to fix
+  time: build, measure and re-read the source line for every restated fact as each fix lands,
+  then run a small tick over the changed pages and wait for no partly and no wrong before
+  another full round.
 - **Every reviewer opens the figures at full size, and the brief has to say so.** A
   figure's smallest label prints at a few points; in a rendered page it is a grey shape,
   and a reviewer who reads it there and moves on has not reviewed it while believing they
