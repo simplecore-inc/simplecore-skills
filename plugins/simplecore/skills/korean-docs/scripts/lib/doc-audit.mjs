@@ -760,8 +760,12 @@ function isNGaEnding(whole, rest) {
 // the object particle's own shape, so a compound (저녁노을 · 산마을 · 늦가을) or a personal name
 // built on one (이노을) reads as 저녁노+을 and a correct noun is reported as a particle error. The
 // noun followed by its own particle (「노을을」 · 「마을이」) is still judged.
+//
+// A loanword that ends in 바이 after another syllable (오토바이 · 두바이 · 뭄바이 · 스탠바이) is a
+// family and is skipped as one. What is given up is a noun ending in 바 that was given 이 for 가
+// (「알바이」), which bulk replacement does not leave.
 const PARTICLE_TAIL_SKIP =
-  /(에이|아이|제이|케이|브이|와이|레이|플레이|어레이|웨이|페이|메이|타이|효과|초과|평가|전문가|수용가|국가|증가|참가|원가|단가|추가|물가|저가|대가|불가|보이|사이|차이|넓이|길이|높이|깊이|먹이|놀이|쓰임새|가까이|같이|굳이|깊숙이|일찍이|나란히|틈틈이|샅샅이|곰곰이|번번이|낱낱이|고이|많이|파이|하노이|상하이|뭄바이|두바이|하와이|시드니|코듀로이|노을|마을|가을|고을)$/;
+  /(에이|아이|제이|케이|브이|와이|레이|플레이|어레이|웨이|페이|메이|타이|효과|초과|평가|전문가|수용가|국가|증가|참가|원가|단가|추가|물가|저가|대가|불가|보이|사이|차이|넓이|길이|높이|깊이|먹이|놀이|쓰임새|가까이|같이|굳이|깊숙이|일찍이|나란히|틈틈이|샅샅이|곰곰이|번번이|낱낱이|고이|많이|파이|하노이|상하이|[가-힣]바이|하와이|시드니|코듀로이|노을|마을|가을|고을)$/;
 
 function hasFinalConsonant(ch) {
   const code = ch.codePointAt(0);
