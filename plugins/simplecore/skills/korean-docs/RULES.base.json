@@ -1755,8 +1755,8 @@
         "점검은 11월 3일",
         "사이드바의 상태 점",
         "AI의 역할",
-  "2026년 월 일",
-  "신청일: 월 일"
+        "2026년 월 일",
+        "신청일: 월 일"
       ],
       "lens": false,
       "lensReason": "빠진 형태가 「것」이라 렌즈에 넣으면 거의 모든 문장이 걸린다"
@@ -4089,6 +4089,28 @@
         "호출마다 스트림 하나의 배치를 보낸다",
         "한 번에 보낸다",
         "호출에 담는 값"
+      ]
+    },
+    {
+      "id": "written-form-particle-pair",
+      "scope": "universal",
+      "severity": "error",
+      "reason": "A particle written in both of its forms at once (「을(를)」·「이(가)」·「은(는)」·「와(과)」·「(으)로」) is the form a template takes, never a sentence a reader is shown. Where the word before it is known when the sentence is written, the one right particle is written (「잠금」으로 · 「잠금 해제」로). Where it is a value that arrives at run time, the sentence is rewritten so that no particle follows the value (「%{name}」 항목을 삭제할까요?). A delete confirmation reached the screen as 「Studio check position」을(를) 삭제할까요? on 2026-12-18: the check for a particle after a placeholder reads the character right after the placeholder, and a closing bracket stood between them.",
+      "find": [
+        "/(?:을\\(를\\)|를\\(을\\)|이\\(가\\)|가\\(이\\)|은\\(는\\)|는\\(은\\)|와\\(과\\)|과\\(와\\)|\\(으\\)로|\\(이\\)나|\\(이\\)라)/"
+      ],
+      "replace": null,
+      "hit": [
+        "「%{name}」을(를) 삭제할까요?",
+        "리더 모드를 「잠금」(으)로 바꿉니다.",
+        "{count}건이(가) 선택되었습니다",
+        "이름은(는) 필수입니다"
+      ],
+      "miss": [
+        "「%{name}」 항목을 삭제할까요?",
+        "리더 모드를 「잠금」으로 바꿉니다.",
+        "채널(영상)을 고릅니다",
+        "값(초)로 입력합니다"
       ]
     }
   ]
