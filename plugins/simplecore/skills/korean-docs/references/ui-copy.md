@@ -409,6 +409,12 @@ each is held by a test of the project over its catalogues, run in both languages
   in English. English messages quote with “ ”, and a check that reads menu paths out of messages
   takes the marks of each language. A straight quote (`\"` in a YAML catalogue) is refused as
   well: written by whoever translated that screen, it puts two kinds of marks side by side.
+- **A quoted value dropped in English.** Korean quotes a name it fills in (「「%{name}」 역할을
+  삭제할까요?」), and the English rewrite of the sentence drops the marks (「Delete the role
+  %{name}?」), so the name runs into the sentence beside a message that quotes it. The test pairs
+  each key across the catalogues: every placeholder Korean quotes is quoted in English. A button,
+  tab or column Korean quotes is quoted in English too where the English sentence still names it;
+  a rewrite that describes the control instead of naming it is judged by reading.
 - **A name that no longer fits.** English names run about twice the length of Korean ones, so a
   name that fits a left panel, a third-level tab row, a narrow widget head or a list column in
   Korean is cut or collapses to an icon in English. Each place that shows a catalogue name at a
