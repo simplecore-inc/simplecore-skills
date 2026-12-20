@@ -393,3 +393,24 @@ and there the question is density, which the glossary counts at 경고(10+).
 list of symbols such as `. _ -` are traces of a translated English screen, and what has a Korean
 word is written in Korean - 주소[:포트] · 오류 · 마침표·밑줄·붙임표. Product names, option names
 (`--plain-http`), and specification names (CIDR · UDP 161) stay as they are.
+
+### AB. The other language of a bilingual catalogue is checked by machine too
+
+A product whose screens ship in Korean and English is written Korean first, and the English
+catalogue inherits three defects that no reading of the Korean side shows. Each is mechanical, so
+each is held by a test of the project over its catalogues, run in both languages.
+
+- **A count of one in the plural.** Korean has no plural, so `경보 %{count}` becomes
+  `%{count} alarms` and the screen says 「1 alarms」 · 「All 1 controllers took it」 · 「1 are in
+  use」. Every English message where a count placeholder is followed by a plural noun or a plural
+  verb has a `<key>_one` sibling, one helper puts the count in and picks the sibling for one, and
+  the test also refuses a screen that fills such a count in by hand.
+- **Korean quotation marks in English.** 「」 around a menu path or a field name read as stray marks
+  in English. English messages quote with “ ”, and a check that reads menu paths out of messages
+  takes the marks of each language.
+- **A name that no longer fits.** English names run about twice the length of Korean ones, so a
+  name that fits a left panel, a third-level tab row, a narrow widget head or a list column in
+  Korean is cut or collapses to an icon in English. Each place that shows a catalogue name at a
+  fixed width gets a test that measures every name it can show in both languages (a Hangul syllable
+  is about 1.7 Latin letters wide), calibrated on one name seen to fit and one seen to be cut.
+
