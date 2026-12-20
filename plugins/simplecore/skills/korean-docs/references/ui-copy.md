@@ -414,6 +414,11 @@ each is held by a test of the project over its catalogues, run in both languages
   the other forms read 「Add a person」. A test refuses a `.new` title whose Korean ends 「추가」
   and whose English starts 「New」; a title naming another act (「Link a floor」 for 「층 연결 추가」)
   is left to it.
+- **A quoted name the screen no longer shows.** A message sends the reader to a control by its
+  quoted name, and renaming the control leaves the message pointing at nothing: the panel came to
+  read 「Every terminal」 while a message still said 「choose “All terminals”」. A test holds every
+  name a message quotes, split at 「›」, to a value some catalogue of the same language carries; a
+  quote of a value or a signal rather than a control is listed beside the test.
 - **A quoted value dropped in English.** Korean quotes a name it fills in (「「%{name}」 역할을
   삭제할까요?」), and the English rewrite of the sentence drops the marks (「Delete the role
   %{name}?」), so the name runs into the sentence beside a message that quotes it. The test pairs
