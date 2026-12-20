@@ -4112,6 +4112,29 @@
         "채널(영상)을 고릅니다",
         "값(초)로 입력합니다"
       ]
+    },
+    {
+      "id": "particle-after-placeholder",
+      "scope": "universal",
+      "severity": "error",
+      "reason": "A particle whose form follows the last sound of its word (와/과 · 을/를 · 은/는 · 이/가 · 로/으로) written straight after a value that arrives at run time is right for one ending only: 「%{a}」와 「%{b}」는 reads wrong for every name that ends in a consonant. The sentence names what the value is and lets the particle follow that word (「%{a}」 포맷과 「%{b}」 포맷은 · 「%{name}」 필드가). A quotation mark between the value and the particle changes nothing, so the rule reads past 」 and ’. A particle that does not change with the sound before it (에 · 의 · 도 · 만 · 에서) is left alone.",
+      "find": [
+        "/(?:%\\{[A-Za-z_][A-Za-z0-9_.]*\\}|\\{\\{?[A-Za-z_][A-Za-z0-9_.]*\\}?\\}|\\$\\{[A-Za-z_][A-Za-z0-9_.]*\\})[」』’\"]?(?:와|과|을|를|은|는|이|가|으로|로)(?![가-힣])/"
+      ],
+      "replace": null,
+      "hit": [
+        "「%{a}」와 「%{b}」는 검사하는 비트가 다릅니다.",
+        "「%{name}」가 카드 길이를 넘습니다.",
+        "{name}을 삭제할까요?",
+        "${user}로 로그인했습니다."
+      ],
+      "miss": [
+        "「%{a}」 포맷과 「%{b}」 포맷은 검사하는 비트가 다릅니다.",
+        "「%{name}」 필드가 카드 길이를 넘습니다.",
+        "%{at}에 조회한 값을 표시합니다.",
+        "%{count}개 항목을 옮깁니다.",
+        "%{from}이다"
+      ]
     }
   ]
 }
