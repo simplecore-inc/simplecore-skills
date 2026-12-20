@@ -397,7 +397,7 @@ word is written in Korean - 주소[:포트] · 오류 · 마침표·밑줄·붙�
 ### AB. The other language of a bilingual catalogue is checked by machine too
 
 A product whose screens ship in Korean and English is written Korean first, and the English
-catalogue inherits three defects that no reading of the Korean side shows. Each is mechanical, so
+catalogue inherits defects that no reading of the Korean side shows. Each is mechanical, so
 each is held by a test of the project over its catalogues, run in both languages.
 
 - **A count of one in the plural.** Korean has no plural, so `경보 %{count}` becomes
