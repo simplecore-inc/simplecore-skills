@@ -409,6 +409,11 @@ each is held by a test of the project over its catalogues, run in both languages
   in English. English messages quote with “ ”, and a check that reads menu paths out of messages
   takes the marks of each language. A straight quote (`\"` in a YAML catalogue) is refused as
   well: written by whoever translated that screen, it puts two kinds of marks side by side.
+- **A form titled New beside a button named Add.** Korean titles the form 「사이트 추가」 as its
+  button reads, and English splits the two: the button 「Add a site」, the form 「New site」, while
+  the other forms read 「Add a person」. A test refuses a `.new` title whose Korean ends 「추가」
+  and whose English starts 「New」; a title naming another act (「Link a floor」 for 「층 연결 추가」)
+  is left to it.
 - **A quoted value dropped in English.** Korean quotes a name it fills in (「「%{name}」 역할을
   삭제할까요?」), and the English rewrite of the sentence drops the marks (「Delete the role
   %{name}?」), so the name runs into the sentence beside a message that quotes it. The test pairs
