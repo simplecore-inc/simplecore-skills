@@ -419,4 +419,11 @@ each is held by a test of the project over its catalogues, run in both languages
   refuses an English value equal to it, and refuses a known abbreviation written in lower or title
   case; the fix writes each name from what its Korean name says, in the terms the product already
   uses.
+- **One Korean term, several English ones.** Korean that names the same switch or the same state the
+  same way on every screen (「사용」 on a level, a rule and a recorder) is translated screen by screen,
+  and English says 「In use」 on one, 「Enabled」 on the next and 「On」 · 「Off」 for its values on a
+  third, so the reader takes them for different switches. The test groups the keys of one kind (a
+  record's switch field, a status value) by their Korean value and refuses a group whose English
+  values differ; a Korean word that really covers two senses is split by key kind before grouping,
+  never by allowing both English words.
 
