@@ -413,4 +413,10 @@ each is held by a test of the project over its catalogues, run in both languages
   Korean is cut or collapses to an icon in English. Each place that shows a catalogue name at a
   fixed width gets a test that measures every name it can show in both languages (a Hangul syllable
   is about 1.7 Latin letters wide), calibrated on one name seen to fit and one seen to be cut.
+- **A type name with spaces put in.** Where the Korean names of an enumeration were written by hand
+  and the English ones were filled from the identifiers, the screen says 「Attach Scp」 · 「Ada」 ·
+  「Pin exempt」 · 「M1 M」. The test splits each key's last segment (PascalCase or UPPER_SNAKE),
+  refuses an English value equal to it, and refuses a known abbreviation written in lower or title
+  case; the fix writes each name from what its Korean name says, in the terms the product already
+  uses.
 
