@@ -407,7 +407,8 @@ each is held by a test of the project over its catalogues, run in both languages
   the test also refuses a screen that fills such a count in by hand.
 - **Korean quotation marks in English.** 「」 around a menu path or a field name read as stray marks
   in English. English messages quote with “ ”, and a check that reads menu paths out of messages
-  takes the marks of each language.
+  takes the marks of each language. A straight quote (`\"` in a YAML catalogue) is refused as
+  well: written by whoever translated that screen, it puts two kinds of marks side by side.
 - **A name that no longer fits.** English names run about twice the length of Korean ones, so a
   name that fits a left panel, a third-level tab row, a narrow widget head or a list column in
   Korean is cut or collapses to an icon in English. Each place that shows a catalogue name at a
