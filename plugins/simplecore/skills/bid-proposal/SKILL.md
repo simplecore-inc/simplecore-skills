@@ -105,7 +105,7 @@ question waits for step 8. When the company folder does not exist yet, create it
 19. Fill what the ledger still lists as undecided, or show the user that list.
 20. Build the original and evaluation copies as PowerPoint and PDF with the names and folders the
     tender asks for, under its size limits, and open each PowerPoint file to see that it opens without a repair prompt.
-21. Commit and push.
+21. Commit and push when the user has asked for it; otherwise report what is uncommitted.
 22. Make this bid the reference bid for the next one: set `referenceBid` in
     `~/.claude/bid-proposal.json` to this repository and move the previous one into `earlierBids`.
 
@@ -262,7 +262,7 @@ The bid is done when, in addition:
 - the open list is empty, or the user has seen what remains on it;
 - the package has the tender's names and folders, stays under its size limits, exports to PDF, and
   every PowerPoint file opens without a repair prompt;
-- everything is committed and pushed.
+- everything is committed and pushed, or the user has been told what is not, because they had not asked for it.
 
 ## Exceptions
 
