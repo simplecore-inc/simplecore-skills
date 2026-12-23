@@ -4135,6 +4135,32 @@
         "%{count}개 항목을 옮깁니다.",
         "%{from}이다"
       ]
+    },
+    {
+      "id": "bold-closed-after-punctuation",
+      "scope": "universal",
+      "severity": "warning",
+      "reason": "Bold that ends on a bracket, a quotation mark or another punctuation mark and has a letter straight after it is not closed by a CommonMark renderer (GitHub, markdown-it): 「**저장(Save)**을 누릅니다」 is shown with its asterisks, because a closing run that follows punctuation needs a space or punctuation behind it. A Korean particle follows its word without a space, so the mark goes outside the bold (「**저장**(Save)을」), or the phrase is written with `<strong>`. The check of the rule is a rendering: `markdown-it` in its `commonmark` preset gives no `<strong>` for each hit and one for each miss. A project whose typesetter reads these marks itself turns the rule off under `disable` in its `.claude/l10n-rules.json`. Bold that opens on a bracket straight after a letter (「값은**(CN) 번호**입니다」) fails the same way and is left to the reader: letters alone do not tell an opening run from a closing one. For the same reason the rule starts only at a mark that follows a space, an opening bracket, a table bar or the start of the line, so that the closing mark of one bold and the opening mark of the next are never read as a pair.",
+      "find": [
+        "/(?<![^\\s(\\[「『“‘|>])\\*\\*[^*\\n]*[!-)+-\\/:-@\\[-`{-~」』”’》〉】〕…]\\*\\*(?=[가-힣A-Za-z0-9])/"
+      ],
+      "replace": null,
+      "hit": [
+        "**카드 번호 (CN)**와 시설 코드를 확인합니다.",
+        "**저장(Save)**을 누릅니다.",
+        "**「저장」**을 누릅니다.",
+        "목록에서 **읽기.**다음 항목을 고릅니다."
+      ],
+      "miss": [
+        "**카드 번호**와 시설 코드를 확인합니다.",
+        "**카드 번호 (CN)** 항목을 확인합니다.",
+        "**카드 번호 (CN)**.",
+        "**CCID · PC/SC**로 연결합니다.",
+        "**저장**(Save)을 누르고 **닫기**를 누릅니다.",
+        "**저장**을 누릅니다. **닫기 (Esc)** 버튼은 그대로 둡니다.",
+        "| **리더 출력** | 입력할 값(**키보드 출력 (KBW)**)과 **원본 비트**를 표시합니다. |",
+        "**설정 버전**과 **서버 환경**(**시스템**, **CPU**)을 표시합니다."
+      ]
     }
   ]
 }
