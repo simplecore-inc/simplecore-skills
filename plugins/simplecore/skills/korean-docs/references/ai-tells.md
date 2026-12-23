@@ -307,6 +307,15 @@ full stop, no question ([response-style.md](response-style.md) §1).
 
 - `## 🚀 출시 단계` → `## 출시 단계`
 
+**The same ending on heading after heading is this tell without the decoration.** A set of headings
+that all close on `~할 때`, `~하는 경우`, `~하기` or `~하는 방법` came from one template, and putting
+another ending on every one of them keeps the defect. Each heading takes the noun phrase that fits
+its section, so the forms differ where the sections differ; the condition the template carried goes
+into the first sentence of the section. A count settles it faster than the eye: more than half of a
+document's headings ending in one word is the template.
+
+- `## 비밀번호를 잊었을 때` / `## 결제가 실패했을 때` / `## 알림이 오지 않을 때` → `## 비밀번호 재설정` / `## 결제 실패의 원인과 조치` / `## 알림 수신 설정 점검`
+
 ### 21. Quotation marks by habit
 
 **Why it is a tell.** Curly quotes (`“…”`) appear where the text otherwise uses straight quotes, and
