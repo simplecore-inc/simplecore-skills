@@ -4015,9 +4015,9 @@
       "id": "phrase-counts-material",
       "scope": "universal",
       "severity": "warn",
-      "reason": "A title, a label or a list item that counts its own material: 「영수증 3장이 서류 3부가 되기까지」 → 「영수증과 메모로 회의록·지출결의서 작성」, 「손글씨 답안 7장을 성적 엑셀로」 → 「손글씨 답안을 성적 엑셀로」, 「작업 창 하나, 일하는 AI 둘」 → 「작업 창과 일하는 AI」. It is the count `copy-item-count` bans, in the forms that rule cannot match: the digits sit on the material itself with no 항목 · 목차 · 주제 beside them, or the numeral comes after the noun. **The digit form is matched only in a phrase, and only when a particle follows the classifier** - a segment closing on a sentence ending is a body sentence, where the same digits are usually data or an instruction (「응시 7명의 평균은 87.1점이다」), and a bare 「국내 발표 5건」 in a cell is a figure. A phrase that opens on a chapter number (「3장 시스템 구성」), a limit (「최대 5명」) and a period (「24개월」) are left; 「둘 중 하나」 is a choice, not a count.",
+      "reason": "A title, a label or a list item that counts its own material: 「영수증 3장이 서류 3부가 되기까지」 → 「영수증과 메모로 회의록·지출결의서 작성」, 「손글씨 답안 7장을 성적 엑셀로」 → 「손글씨 답안을 성적 엑셀로」, 「작업 창 하나, 일하는 AI 둘」 → 「작업 창과 일하는 AI」. It is the count `copy-item-count` bans, in the forms that rule cannot match: the digits sit on the material itself with no 항목 · 목차 · 주제 beside them, or the numeral comes after the noun. **The digit form is matched only in a phrase, and only when a particle follows the classifier** - a segment closing on a sentence ending is a body sentence, where the same digits are usually data or an instruction (「응시 7명의 평균은 87.1점이다」), and a bare 「국내 발표 5건」 in a cell is a figure. A phrase that opens on a chapter number (「3장 시스템 구성」), a chapter named as the place of something (「영어판의 2장에 있는 단축키 표」), a limit (「최대 5명」) and a period (「24개월」) are left; 「둘 중 하나」 is a choice, not a count.",
       "find": [
-        "/^(?!.*(?:다|요|줘|오|까)[^가-힣a-zA-Z0-9]*$)(?:.*[가-힣] )?(?<!(?:최대|최소|상한|하한|최고|최저) )[1-9][0-9]*(?:장|부|명|건|종|편|곳|개(?!월))(?:이|가|을|를|과|와|의|로|으로|에|도|은|는)(?: |$)/",
+        "/^(?!.*(?:다|요|줘|오|까)[^가-힣a-zA-Z0-9]*$)(?:.*[가-힣] )?(?<!(?:최대|최소|상한|하한|최고|최저) )[1-9][0-9]*(?:장(?!에 (?:있는|나오는|실린|수록된|기재된) )|부|명|건|종|편|곳|개(?!월))(?:이|가|을|를|과|와|의|로|으로|에|도|은|는)(?: |$)/",
         "/[가-힣](?<!중) (?:하나|둘|셋|넷)(?:,|$)/"
       ],
       "replace": null,
@@ -4025,10 +4025,12 @@
         "영수증 3장이 서류 3부가 되기까지",
         "손글씨 답안 7장을 성적 엑셀로",
         "영수증 3장과 대충 적은 메모",
+        "영수증 3장에 적힌 금액 합계",
         "작업 창 하나, 일하는 AI 둘"
       ],
       "miss": [
         "3장 시스템 구성",
+        "영어판의 2장에 있는 단축키 표",
         "로그 24개월 보관",
         "최대 5명까지 초대",
         "유실 0건",
