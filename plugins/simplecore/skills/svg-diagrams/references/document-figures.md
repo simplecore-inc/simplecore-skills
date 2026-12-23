@@ -167,6 +167,14 @@ figures holds its own strings to its own type floor, and a figure's labels
 answer to this one. No check computes a rung's printed size, so the ladder's
 derivation is where the floor is met.
 
+**The floor holds for a figure another tool draws.** A diagram exported from a
+modelling tool, or a capture of a screen, is placed in the same column, so its
+text prints at the tool's text height × the placed width ÷ the image's width.
+Compute that from the rendered image before the figure is laid out, with the
+page's orientation: a diagram too wide for the column is laid out again for it
+or split, never shrunk to fit, since the shrink is what takes its labels under
+the floor.
+
 **The figure names the document's body typeface first.** The toolkit's stack
 leads with Latin UI faces, so a document set in another face gets labels whose
 digits and letters print in one typeface and whose Hangul prints in another, on
