@@ -137,6 +137,12 @@ third time. The tally of word swaps against the committed text showed it at once
 which 248 could be paired. The first edition wrote 「지나가다」 7 times and `출입하다` 3. In all, 116
 sentences and twelve table headers were put back.
 
+That tally was read only where a swap repeated, and the pass was called done. A scan of every swap, one by one, then
+found 38 more sentences, a section title and fifteen table headers changed by formality alone, each of them once:
+`모자랍니다` → `부족합니다`, `끊어야` → `종료해야`, `등록하는 곳` → `등록 위치`, `일찍 왔습니다` → `전에 카드를 댔습니다`.
+A restyling that never repeats is invisible to a count of repeats, so the whole list of swaps is read before a pass is
+called done, and the repeated ones are only where the reading starts.
+
 A model was asked, with no reference text, whether each of 184 titles and 2,897 sentences read as
 natural Korean (two phrasings, 6,382 questions, 112 s, $0.057). It flagged 10 of the 90 replaced
 titles and 10 of 20 replaced sentences, passed the request the user had quoted (natural 0.76,

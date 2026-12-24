@@ -49,4 +49,4 @@ for (const [key, count] of rows) {
   console.log(`${String(count).padStart(4)}  ${before} → ${after}`);
 }
 const repeated = rows.filter(([, count]) => count > 1).length;
-console.log(`\n${rows.length} different swaps, ${repeated} of them repeated. A repeated swap is a restyling: name its warrant or put it back.`);
+console.log(`\n${rows.length} different swaps, ${repeated} of them repeated. A repeated swap is a restyling, and one made once is found only by reading the list: name the warrant of each or put it back.`);
