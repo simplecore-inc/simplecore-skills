@@ -31,7 +31,8 @@ carry, which is always in context. A report the user asked to have written as a 
    glossary alone: do not propose creating one and do not report its absence.
 2. Read `references/response-style.md`. Add
    [references/ai-tells.md](references/ai-tells.md) for the structural habits that survive a clean
-   audit, [references/korean-style.md](references/korean-style.md) for proofreading and review,
+   audit, [references/korean-style.md](references/korean-style.md) for proofreading, review and any change
+   to a document that already exists (its last section bounds what such a change may rewrite),
    [references/ui-copy.md](references/ui-copy.md) for screen copy, and the procedure in
    [references/ui-copy-sweep.md](references/ui-copy-sweep.md) for any request to go through a whole
    surface (문구 검토 · 카피 검수 · 문서 전수 교정).

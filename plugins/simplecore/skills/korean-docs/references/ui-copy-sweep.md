@@ -61,6 +61,11 @@ Judge each sentence on these questions.
 
 ## 4. Rewrite by the sentence
 
+**Rewrite only a sentence that failed a question of step 3 or a rule, and name which.** In a document
+that already exists the committed wording is the reference: a sentence that passes is left as it is,
+and the pass ends by laying every changed line beside the line it replaced
+([korean-style.md](korean-style.md), Proofreading and extending a document that already exists).
+
 Do not substitute a single word. State in one sentence the fact the original is conveying, confirm
 who actually acts and what the action is, delete the metaphors and the abstract nouns, put the
 condition or result the user needs to know first, choose the most specific predicate, and match the

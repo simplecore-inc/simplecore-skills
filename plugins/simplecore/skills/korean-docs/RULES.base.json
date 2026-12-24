@@ -4164,6 +4164,54 @@
         "| **리더 출력** | 입력할 값(**키보드 출력 (KBW)**)과 **원본 비트**를 표시합니다. |",
         "**설정 버전**과 **서버 환경**(**시스템**, **CPU**)을 표시합니다."
       ]
+    },
+    {
+      "id": "come-to-conditional",
+      "scope": "universal",
+      "severity": "warn",
+      "reason": "「~하게 되면」 for a plain condition is `when it comes to do` carried over, and it hides what the condition is: 「한 번에 너무 많이 삭제하게 되면 실행을 멈춘다」 does not say against what the amount is judged. Write the condition itself (「삭제할 행이 삭제 상한을 넘으면 실행을 멈춘다」), and where there is nothing more to name, the plain ending (「서버를 다시 시작하면」). 「알게 되면」·「보게 되면」, where 되다 carries a change the subject did not choose, are not matched: only the 하다 form is.",
+      "find": [
+        "/[가-힣]하게 되면/"
+      ],
+      "replace": "~하면 (조건의 대상과 한도를 적는다)",
+      "hit": [
+        "한 번에 너무 많이 삭제하게 되면 실행을 멈추고 승인을 기다립니다.",
+        "서버를 다시 시작하게 되면 연결이 끊깁니다"
+      ],
+      "miss": [
+        "삭제할 행이 삭제 상한을 넘으면 실행을 멈춥니다.",
+        "서버를 다시 시작하면 연결이 끊깁니다",
+        "값을 알게 되면 기록한다",
+        "화면을 단순하게 유지한다",
+        "서버를 다시 시작하게 됩니다"
+      ],
+      "lens": false,
+      "lensReason": "규칙이 「하게 되면」의 모든 형태를 읽으므로 렌즈에 넘길 나머지 형태가 없다"
+    },
+    {
+      "id": "pro-verb-cell",
+      "scope": "universal",
+      "severity": "warn",
+      "reason": "A table cell that holds nothing but a bare pro-verb (「하지 않습니다.」·「합니다.」·「안 함」) leaves its verb in the column header: under the header 「삭제」 the cell 「하지 않습니다.」 is read as a sentence with no object, and a reader who reads the row alone cannot tell what is not done. The cell repeats the verb of its column (「삭제하지 않습니다.」) or names the state as a noun (「삭제 없음」). The compression comes from writing a table in English first, where `No` or `Does not` fills such a cell. Only a cell between two bars is read: a wrapped line of prose that holds 「한다.」 alone is the end of a sentence begun on the line above.",
+      "find": [
+        "/\\| *(?:하지 않습니다|하지 않는다|하지 않음|합니다|한다|안 함)\\.? *\\|/"
+      ],
+      "replace": "열의 동사를 넣어 적는다: 삭제하지 않습니다 · 삭제 없음",
+      "hit": [
+        "| **변경분 가져오기** | 바뀐 행만 읽어 추가합니다. | 하지 않습니다. |",
+        "| 삭제 | 한다 |",
+        "| 건수 비교 | 안 함 | 행 수를 비교한다 |"
+      ],
+      "miss": [
+        "| **전체 비교** | 모든 행을 읽습니다. | 원본에 없는 행을 삭제합니다. |",
+        "| **시험 실행** | 원본을 읽습니다. | 삭제하지 않습니다. |",
+        "| 지원 안 함 |",
+        "| 없음 |",
+        "저장은 하지 않습니다.",
+        "필요한 권한만 선택합니다.",
+        "한다.",
+        "하지 않습니다."
+      ]
     }
   ]
 }

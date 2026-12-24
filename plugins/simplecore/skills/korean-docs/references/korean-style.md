@@ -81,6 +81,47 @@ line that repeats, a 줄표, a three-item series, and a bold label.
 - If the sentence grows longer than the source, split it in two. Do not carry an English relative
   clause over as one long Korean modifier.
 
+## Proofreading and extending a document that already exists
+
+The committed text of a document is the reference for its style. Its owner read it and kept it, so a
+sentence changed in it or added to it is judged against it, and the wording before a change is
+compared with the wording after (`git diff -U0 <revision> -- <path>`).
+
+- **A proofreading pass changes a sentence only with a warrant that can be named**: a glossary row, a
+  rule of the pack, a numbered question of [response-style.md](response-style.md) §2, a grammar
+  relation that is broken (a particle, an ending, a subject that does not fit its predicate), a term
+  the document itself writes another way, or a fact that is wrong. 「It reads better」 names none of
+  them. The preference edits that came up, each of which read as polish and replaced wording the
+  owner had chosen: a plain verb swapped for a formal one (`지나가다` → `출입하다` · `모읍니다` →
+  `수집합니다` · `빼거나 넣습니다` → `숨기거나 표시합니다`), list items recast as `이름: 설명`, a short
+  instruction padded with its purpose (`주 메뉴와 화면 탭을 차례로 누릅니다` → `화면을 열려면 …`), one
+  sentence split in two or two merged.
+- **After the pass, every changed line is laid beside the line it replaced, and a change whose
+  warrant cannot be named is put back.** A request to tidy awkward phrasing does not waive this:
+  awkward is what one of the warrants names. Where the reference text itself breaks a rule, the fix
+  is reported with the rule.
+- **Before adding to a document, take its forms from the nearest section of the same kind**: how a
+  step ends, which verbs name what the reader does, how a table header is named, how a
+  cross-reference closes, whether a cell is a noun phrase or a sentence. For a large addition, count
+  them in the committed text and in the added lines (occurrences per 10,000 characters): a form the
+  addition uses at twice the rate, or one the committed text never uses, is rewritten, and a search
+  by form across the whole addition replaces reading it again line by line.
+- **Forms that mark text written in bulk from an English draft.** Each was found by that count
+  ([cases.md](cases.md), a proofreading pass that rewrote accepted sentences).
+
+| Form | Found → rewritten |
+| ---- | ---- |
+| A table header that is a clause on an empty head | `가지고 있는 것` → 분석할 자료 · `결과의 부분` → 결과 항목 · `컨트롤러가 하는 일` → 컨트롤러의 동작 |
+| A cell that holds only a pro-verb | `하지 않습니다.` under the header 「삭제」 → 삭제하지 않습니다. (rule `pro-verb-cell`) |
+| A field's description that points at the field with 「이」 | `이 횟수까지만 허용합니다` → 입력한 횟수까지만 허용합니다 · `이만큼 먼저 보냅니다` → 입력한 시간만큼 먼저 보냅니다 |
+| 「어느 ~도」 as the subject of an action, the English `none of the` | `어느 버튼도 저장된 값을 바꾸지 않습니다` → 버튼을 눌러도 저장된 값은 바뀌지 않습니다. As an object or a place it is Korean of its own and stays: 「어느 문도 지나갈 수 없습니다」 · 「어느 응답에도 포함되지 않는다」 |
+| 「~하게 되면」 for a plain condition | `한 번에 너무 많이 삭제하게 되면` → 삭제할 행이 삭제 상한을 넘으면 (rule `come-to-conditional`) |
+| An English contrast of two nouns | `패리티가 맞는 것은 근거이고 증명은 아닙니다` → 패리티가 맞아도 그 포맷이 맞다고 확정할 수는 없습니다 |
+| A generic 「누군가」 · 「특정한 사람」 as the actor of a condition | `누군가 PIN을 여러 번 틀리게 누르면` → 같은 문에서 PIN을 여러 번 틀리면 |
+| A verb the document does not use for that action | `근거에서 이유를 봅니다` in a manual that writes 「확인합니다」 for every check → 근거에서 이유를 확인합니다 |
+| A count standing where the names belong | `이 두 항목만 바꾸면` → 협박 PIN의 방식과 상수만 바꾸면 (rule `copy-item-count`) |
+| A subject that is a setting or a card, with a verb of a person | `닷새 동안 쓰고 자동으로 막힙니다` → 닷새 동안 출입할 수 있고, 그 뒤에는 출입이 거부됩니다 |
+
 ## What translation and proofreading must preserve
 
 - Proper nouns, figures, dates, units, and direct quotations do not change by a single character.

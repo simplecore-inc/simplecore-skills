@@ -105,3 +105,20 @@ work.
   it. The error count stayed the same because another finding appeared in the same run.
 - **A catalogue counted as repetition** (`scripts/lib/doc-audit.mjs`, `contrastRecommendedRanges`):
   one document drew eleven warnings for `수 있습니다`, every one on the right of an arrow.
+
+## A proofreading pass that rewrote accepted sentences
+
+Rule: `references/korean-style.md`, Proofreading and extending a document that already exists.
+
+A manual of twelve chapters had been extended by about 1,850 lines in one session. Asked to tidy its
+awkward Korean, the same session rewrote 28 sentences of the committed text in the first two chapters
+on its own taste, a plain verb for a formal one in most of them, and the user answered 「변경전 문구와
+대조해줘. 최근 변경한 문체가 문제가 많음.」 Laid beside the committed lines, 21 of the 28 had no
+warrant and were put back. A second pass over two more chapters repeated the move on the added
+lines, and about ten of its 36 replacements were put back for the same reason.
+
+What separated the added lines from the committed text was then counted instead of read: per 10,000
+characters the committed text wrote 「보세요」 for a cross-reference 3.6 times and the addition 1.2,
+a cell opening on 「이 횟수」 · 「이 시간」 0.8 times against 3.4, 「봅니다」 for a check never against
+1.1, and the addition held 75 table headers the committed text did not have, among them 「가지고 있는
+것」 and 「결과의 부분」. A search by those forms found 45 sentences in eight chapters in one pass.
