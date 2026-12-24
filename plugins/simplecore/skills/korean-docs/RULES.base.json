@@ -1843,7 +1843,7 @@
       "severity": "error",
       "reason": "Attaching 「입니다」 to an indirect question. It carries over only the word order of the English `This page is about whether…`, and ending a question clause as if it were a nominal predicate leaves a sentence that parses grammatically but does not stand as Korean. Rewrite it with the concrete object and function - 「사용자별 지급 내역과 유효기간을 확인합니다」 rather than 「누구에게 무엇이 나갔고 언제까지 유효한지입니다」. **Matching the final 「지입니다」 alone is not enough** - sentences ending in a complete noun, such as 「가지입니다」·「별지입니다」, get caught. So the endings without a final consonant are enumerated, and for 「~ㄹ지」 the whole class of syllables with ㄹ as the final consonant is opened. 「일」 and 「별」 are removed from that class because 「작업일지입니다」·「이 문서에 붙인 별지입니다」 cannot be separated by letters from 「보일지입니다」, and the common passive forms are written in separately instead",
       "find": [
-        "(는지|은지|인지|한지|았는지|었는지|하는지|되는지)입니다",
+        "(는지|은지|(?<!체)인지|한지|았는지|었는지|하는지|되는지)입니다",
         "[갈갤걀걜걸겔결곌골괄괠괼굘굴궐궬귈귤글긜길깔깰꺌꺨껄껠껼꼘꼴꽐꽬꾈꾤꿀꿜꿸뀔뀰끌끨낄날낼냘냴널넬녈녤놀놜놸뇔뇰눌눨뉄뉠뉼늘늴닐달댈댤덀덜델뎔뎰돌돨됄될됼둘둴뒐뒬듈들딀딜딸땔땰떌떨뗄뗠뗼똘똴뙐뙬뚈뚤뛀뛜뛸뜔뜰띌띨랄랠랼럘럴렐렬롈롤뢀뢜뢸룔룰뤌뤨륄률를릘릴말맬먈먤멀멜멸몔몰뫌뫨묄묠물뭘뭴뮐뮬믈믤밀발밸뱔뱰벌벨볠볼봘봴뵐뵬불붤뷀뷜뷸블븰빌빨뺄뺠뺼뻘뻴뼐뼬뽈뽤뾀뾜뾸뿔뿰쀌쀨쁄쁠쁼삘살샐샬섈설셀셜셸솔솰쇌쇨숄술숼쉘쉴슐슬싈실쌀쌜쌸썔썰쎌쎨쏄쏠쏼쐘쐴쑐쑬쒈쒤쓀쓜쓸씔씰알앨얄얠얼엘열옐올왈왤욀욜울월웰윌율을읠잘잴쟐쟬절젤졀졜졸좔좰죌죨줄줠줼쥘쥴즐즬질짤쨀쨜쨸쩔쩰쪌쪨쫄쫠쫼쬘쬴쭐쭬쮈쮤쯀쯜쯸찔찰챌챨첄철첼쳘쳴촐촬쵈쵤춀출춸췔췰츌츨칄칠칼캘캴컐컬켈켤콀콜콸쾔쾰쿌쿨퀄퀠퀼큘클킐킬탈탤턀턜털텔텰톌톨퇄퇠퇼툘툴퉐퉬튈튤틀틜틸팔팰퍌퍨펄펠펼폘폴퐐퐬푈푤풀풜풸퓔퓰플픨필할핼햘햴헐헬혈혤홀활홸횔횰훌훨휄휠휼흘흴힐]지입니다",
         "(보일지|쓰일지|들일지|열릴지|보일지도)입니다"
       ],
@@ -1860,7 +1860,8 @@
         "별지 제30호서식입니다",
         "이 값이 유효한지 확인합니다",
         "오늘 작성한 작업일지입니다",
-        "이 문서에 붙인 별지입니다"
+        "이 문서에 붙인 별지입니다",
+        "메시지를 보낼 익스체인지입니다"
       ]
     },
     {
