@@ -138,10 +138,17 @@ which 248 could be paired. The first edition wrote 「지나가다」 7 times an
 sentences and twelve table headers were put back.
 
 That tally was read only where a swap repeated, and the pass was called done. A scan of every swap, one by one, then
-found 38 more sentences, a section title and fifteen table headers changed by formality alone, each of them once:
+found 70 more sentences, a section title and nine table headers changed by formality alone, each of them once:
 `모자랍니다` → `부족합니다`, `끊어야` → `종료해야`, `등록하는 곳` → `등록 위치`, `일찍 왔습니다` → `전에 카드를 댔습니다`.
 A restyling that never repeats is invisible to a count of repeats, so the whole list of swaps is read before a pass is
 called done, and the repeated ones are only where the reading starts.
+
+The tally itself had hidden one of them. It took its pairs from the word diff of git, which pairs lines by position:
+in a table that had grown from four rows to nine, the row label `보관하는 곳` → `보관 위치` was paired with an
+unrelated new row and read as new content. `swaps.mjs` now pairs each changed line with the line of the working tree
+that shares most of its words. Three rules written into the project glossary during the pass had recorded restylings
+as the standard (`PC 앞을 떠날 때는` → `자리를 비울 때는`); a rule that records a swap is checked against the same
+warrants as the swap, or the glossary teaches what the owner objected to.
 
 A model was asked, with no reference text, whether each of 184 titles and 2,897 sentences read as
 natural Korean (two phrasings, 6,382 questions, 112 s, $0.057). It flagged 10 of the 90 replaced

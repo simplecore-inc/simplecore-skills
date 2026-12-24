@@ -119,7 +119,8 @@ wording before a change is compared with the wording after (`git diff -U0 <revis
   line-by-line reading of the diff does not show it, because each line reads as an improvement on
   its own. Each swap is given its warrant or put back, and the whole list is read, not only the
   repeated swaps: a plain word made formal once (`모자랍니다` → `부족합니다`) repeats nowhere and is
-  found only by reading the list to its end.
+  found only by reading the list to its end. A rule added to a glossary during the pass is a swap
+  too: it names its warrant, or it is not written.
 - **A second reader that has not seen the reference cannot judge its style.** A model asked whether
   a sentence reads as natural Korean, with no reference text beside it, flags the owner's plain
   wording and passes the forms the owner objected to; its flags are no warrant
