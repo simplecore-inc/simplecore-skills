@@ -161,7 +161,7 @@ The put-backs were first reported from the working list of pairs. A search of ea
 revision found 44: the other seven were not the reference wording. Each was read again; one was then put back, and the
 rest were changes with a reason of their own that the report had counted as restores. One table header that had been
 corrected for a reason was put back with the others and had to be corrected again. And the record of the pass first
-gave its totals from that list, 70 sentences and nine headers, where the comparison of the revisions gave the 59 lines
-above. The document had a second edition in English, written sentence for sentence: one sentence put back in Korean
+gave totals, 70 sentences and nine headers, that no computation stood behind; the comparison of the revisions counts
+another unit, whole lines, and gave the 59 above. The document had a second edition in English, written sentence for sentence: one sentence put back in Korean
 left its English twin following the wording that had been given up, and one sentence put back had no twin at all. The
 check of the two editions compared headings, rows and labels and passed both.
