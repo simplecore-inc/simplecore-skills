@@ -121,6 +121,19 @@ wording before a change is compared with the wording after (`git diff -U0 <revis
   repeated swaps: a plain word made formal once (`모자랍니다` → `부족합니다`) repeats nowhere and is
   found only by reading the list to its end. A rule added to a glossary during the pass is a swap
   too: it names its warrant, or it is not written.
+- **A put-back is proven by finding its text in the reference revision.** Each sentence reported as put back is
+  searched, as it stands, in `git show <revision>:<path>`; one that is not found there is a third wording nobody chose,
+  and it is read again. The count of what was put back comes from that comparison, never from the working list. The
+  list of put-backs is the swap list less the swaps that were given a warrant, so each of those is marked with its
+  warrant in the list before anything is put back: a table header that had been corrected for a reason was put back
+  with the others.
+- **Where a warrant is marginal, the reference sentence stays.** Two forms the reference writes both are made one only
+  as a decision reported to the owner with the counts (the reference named one kind of column `할 일` seven times and
+  「조치」 four): a unification is a restyling of every sentence that held the other form.
+- **A document kept in several languages is read in each of them after a sentence was changed or put back in one.**
+  The same sentence of the other edition may still follow the wording that was given up, and a check that compares the
+  editions by their headings, rows and labels passes it. The lines that one edition alone changed since the reference
+  are listed by machine and read as pairs.
 - **A second reader that has not seen the reference cannot judge its style.** A model asked whether
   a sentence reads as natural Korean, with no reference text beside it, flags the owner's plain
   wording and passes the forms the owner objected to; its flags are no warrant
@@ -142,7 +155,7 @@ wording before a change is compared with the wording after (`git diff -U0 <revis
 | ---- | ---- |
 | A table header that is a clause on an empty head | `가지고 있는 것` → 분석할 자료 · `결과의 부분` → 결과 항목 · `컨트롤러가 하는 일` → 컨트롤러의 동작 |
 | A cell that holds only a pro-verb | `하지 않습니다.` under the header 「삭제」 → 삭제하지 않습니다. (rule `pro-verb-cell`) |
-| A field's description that points at the field with 「이」 | `이 횟수까지만 허용합니다` → 입력한 횟수까지만 허용합니다 · `이만큼 먼저 보냅니다` → 입력한 시간만큼 먼저 보냅니다 |
+| A field's description that points at the field with 「이」, in a sentence being added | `이 횟수까지만 허용합니다` → 입력한 횟수까지만 허용합니다 · `이만큼 먼저 보냅니다` → 입력한 시간만큼 먼저 보냅니다. A sentence of the reference that points so stays as it is: 「이 시간까지는 풀어 둡니다」 |
 | 「어느 ~도」 as the subject of an action, the English `none of the` | `어느 버튼도 저장된 값을 바꾸지 않습니다` → 버튼을 눌러도 저장된 값은 바뀌지 않습니다. As an object or a place it is Korean of its own and stays: 「어느 문도 지나갈 수 없습니다」 · 「어느 응답에도 포함되지 않는다」 |
 | 「~하게 되면」 for a plain condition | `한 번에 너무 많이 삭제하게 되면` → 삭제할 행이 삭제 상한을 넘으면 (rule `come-to-conditional`) |
 | An English contrast of two nouns | `패리티가 맞는 것은 근거이고 증명은 아닙니다` → 패리티가 맞아도 그 포맷이 맞다고 확정할 수는 없습니다 |
