@@ -122,3 +122,23 @@ characters the committed text wrote 「보세요」 for a cross-reference 3.6 ti
 a cell opening on 「이 횟수」 · 「이 시간」 0.8 times against 3.4, 「봅니다」 for a check never against
 1.1, and the addition held 75 table headers the committed text did not have, among them 「가지고 있는
 것」 and 「결과의 부분」. A search by those forms found 45 sentences in eight chapters in one pass.
+
+The user then objected to the committed text itself: the section titles (`출입 한 번이 처리되는 과정`,
+`출입 권한을 정하는 기록`) and one request in a book of statements (`이 장을 먼저 읽으세요`), and asked
+for the history to be compared. The committed revision was therefore no reference for those forms.
+Counted per revision, the first edition of the manual wrote 「…에서 설명합니다」 7 times and
+`…을 보세요` never, and the next revision wrote `…을 보세요` 24 times: the first edition was the
+reference. Of the 130 section titles the committed text had, 56 were renamed, and the 42 requests
+were rewritten.
+
+The same session then read the objection as leave to restyle the body and formalised plain verbs a
+third time. The tally of word swaps against the committed text showed it at once: `지나갈` →
+`출입할` 10 times, `지나가야` → `출입해야` 3, `고칩니다` → `수정합니다` 2, in 378 changed sentences of
+which 248 could be paired. The first edition wrote 「지나가다」 7 times and `출입하다` 3. In all, 116
+sentences and twelve table headers were put back.
+
+A model was asked, with no reference text, whether each of 184 titles and 2,897 sentences read as
+natural Korean (two phrasings, 6,382 questions, 112 s, $0.057). It flagged 10 of the 90 replaced
+titles and 10 of 20 replaced sentences, passed the request the user had quoted (natural 0.76,
+awkward 0.45) and flagged 457 of the 2,897 sentences; the changes made on its flags were among
+those put back.

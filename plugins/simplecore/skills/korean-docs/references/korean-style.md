@@ -71,7 +71,8 @@ line that repeats, a 줄표, a three-item series, and a bold label.
 ## Register (documents and translations)
 
 - The register per deliverable follows the table in [response-style.md](response-style.md) §1. A
-  manual and reader-facing explanatory text are 합니다체 with 「~하세요」 for instructions; design and
+  manual and reader-facing explanatory text are 합니다체 and tell the reader what to do in one form
+  through the whole document, a statement (「누릅니다」) or a request (「누르세요」); design and
   development documents are -다체. (A project glossary with a different standard wins.)
 - An imperative source becomes 「~하세요」 · 「합니다」, and an explanatory source becomes a plain
   declarative. Keep the source's tone, including the level of a caution or a warning.
@@ -83,19 +84,44 @@ line that repeats, a 줄표, a three-item series, and a bold label.
 
 ## Proofreading and extending a document that already exists
 
-The committed text of a document is the reference for its style. Its owner read it and kept it, so a
-sentence changed in it or added to it is judged against it, and the wording before a change is
-compared with the wording after (`git diff -U0 <revision> -- <path>`).
+The reference for a document's style is the text its owner accepted: the committed text, and where
+the owner objects to the committed text itself, the revision of its history that reads as the owner
+wants. A sentence changed in the document or added to it is judged against that reference, and the
+wording before a change is compared with the wording after (`git diff -U0 <revision> -- <path>`).
 
 - **A proofreading pass changes a sentence only with a warrant that can be named**: a glossary row, a
   rule of the pack, a numbered question of [response-style.md](response-style.md) §2, a grammar
   relation that is broken (a particle, an ending, a subject that does not fit its predicate), a term
-  the document itself writes another way, or a fact that is wrong. 「It reads better」 names none of
-  them. The preference edits that came up, each of which read as polish and replaced wording the
-  owner had chosen: a plain verb swapped for a formal one (`지나가다` → `출입하다` · `모읍니다` →
+  the document itself writes another way, a fact that is wrong, a form the owner objected to in
+  their own words, or a form the reference revision writes otherwise, shown by a count. 「It reads
+  better」 names none of them. The preference edits that came up, each of which read as polish and
+  replaced wording the owner had chosen: a plain verb swapped for a formal one (`지나가다` →
+  `출입하다` · `모읍니다` →
   `수집합니다` · `빼거나 넣습니다` → `숨기거나 표시합니다`), list items recast as `이름: 설명`, a short
   instruction padded with its purpose (`주 메뉴와 화면 탭을 차례로 누릅니다` → `화면을 열려면 …`), one
   sentence split in two or two merged.
+- **An objection names a form, and its warrant reaches that form only.** When the owner calls the
+  section titles awkward and one request among statements a sudden change of tone, the titles and
+  the request are rewritten; the verbs of the body are not thereby open to restyling. Reading the
+  objection as leave to formalise is the wrong move, and it is attractive because the pass is
+  already open and every swap reads as tidying: `세다` → `집계하다`, `다 썼습니다` → `한도에
+  도달했습니다`, `리더가 달린 문` → `리더를 설치한 문`, `맡길 사이트` → `역할을 적용할 사이트`.
+- **When the owner objects to committed text, the reference is found in the history by a count,
+  never by taste.** Count the forms in question in each revision of the document
+  (`git show <revision>:<path>`): the revision the owner points at, or the one that never writes
+  the form objected to, is the reference, and its form replaces the objected one (`…을 보세요` stood
+  0 times in the first revision and 24 times in the next, and the first wrote 「…에서 설명합니다」).
+  A form the reference itself writes stays, however plain: the same count showed 「지나가다」 in the
+  first revision, which a second pass had again turned into `출입하다`.
+- **After the pass, the word swaps are tallied by machine**: `node scripts/swaps.mjs <revision>
+  <paths>` lists every pair of a removed and an added run of words with how often it repeats. A
+  swap that repeats (`지나갈` → `출입할` ten times) is a restyling and not ten corrections, and a
+  line-by-line reading of the diff does not show it, because each line reads as an improvement on
+  its own. Each swap is given its warrant or put back.
+- **A second reader that has not seen the reference cannot judge its style.** A model asked whether
+  a sentence reads as natural Korean, with no reference text beside it, flags the owner's plain
+  wording and passes the forms the owner objected to; its flags are no warrant
+  ([cases.md](cases.md)).
 - **After the pass, every changed line is laid beside the line it replaced, and a change whose
   warrant cannot be named is put back.** A request to tidy awkward phrasing does not waive this:
   awkward is what one of the warrants names. Where the reference text itself breaks a rule, the fix
@@ -120,6 +146,10 @@ compared with the wording after (`git diff -U0 <revision> -- <path>`).
 | A generic 「누군가」 · 「특정한 사람」 as the actor of a condition | `누군가 PIN을 여러 번 틀리게 누르면` → 같은 문에서 PIN을 여러 번 틀리면 |
 | A verb the document does not use for that action | `근거에서 이유를 봅니다` in a manual that writes 「확인합니다」 for every check → 근거에서 이유를 확인합니다 |
 | A count standing where the names belong | `이 두 항목만 바꾸면` → 협박 PIN의 방식과 상수만 바꾸면 (rule `copy-item-count`) |
+| A request in a document whose steps are statements | `출입통제 업무를 처음 접하는 독자는 이 장을 먼저 읽으세요` → 출입통제 업무를 처음 접한다면 이 장부터 읽는 것이 좋습니다 · `6장을 보세요` → 6장에서 설명합니다 (check `register-mix`) |
+| A section title that is a clause pressed into a noun phrase, where a table of contents wants the short name of the function or the task | a clause ending on 「과정」: `출입 한 번이 처리되는 과정` → 출입 처리 과정 · a relative clause before its noun: `출입 권한을 정하는 기록` → 출입 권한의 구성, `두 사람이 함께 있어야 열리는 문` → 2인 출입 규칙 설정 · 「의」 before a bare action noun: `리더 모드의 선택` → 리더 모드 선택 · a counted noun: `카드 하나의 옵션과 PIN 지정` → 카드별 옵션과 PIN 설정 |
+| A table header that is a condition | `켜면` → 켰을 때의 동작 · `정상일 때` → 정상 표시 |
+| A sentence that leans on a literal reading of the English | `PC 앞을 떠날 때는` → 자리를 비울 때는 · `서버가 접속해 보며, 아무것도 쓰지 않습니다` → 서버가 접속할 수 있는지 확인하며, 원본의 데이터는 바꾸지 않습니다 · `카드가 문을 열지 못하면` → 카드를 대도 문이 열리지 않으면 |
 | A subject that is a setting or a card, with a verb of a person | `닷새 동안 쓰고 자동으로 막힙니다` → 닷새 동안 출입할 수 있고, 그 뒤에는 출입이 거부됩니다 |
 
 ## What translation and proofreading must preserve

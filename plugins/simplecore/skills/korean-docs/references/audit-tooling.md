@@ -196,6 +196,9 @@ bans stop in writing. The author marks the script, with a reason beside the mark
   declares, judged against the value the build renders (below).
 - `repeat` (warning): the same word twice in a row (`같은 같은`); only adjacent words count.
 - `heading-form` (warning): a Markdown heading written as a sentence.
+- `register-mix` (warning): a request (「~하세요」, or the `~하십시오` of a notice) in a Markdown document whose numbered
+  steps are statements (「누릅니다」): five steps or more, four in five of them statements. What a
+  screen says, in quotation marks, in code or in bold, is left out.
 - `untranslated` (warning): leftover English prose lines, only with `--untranslated` or
   `audit.untranslated`.
 

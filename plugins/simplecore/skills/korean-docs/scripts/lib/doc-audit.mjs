@@ -1099,6 +1099,36 @@ function checkHeadingForm(rawLines, strippedLines, fm) {
   return hits;
 }
 
+// ── One form for what the reader is told to do ──────────────────────────────
+// A document tells its reader what to do as a statement (「저장을 누릅니다」) or as a request
+// (「저장을 누르세요」). Its numbered steps say which, and a request in a lead, a note or a
+// pointer of a document of statements is heard as a change of tone. What a screen says, in
+// quotation marks, in code or in bold, is somebody else's sentence and is left out.
+const STEP_RE = /^\s*(?:>\s*)*\d+\.\s+(.*\S)\s*$/;
+const REQUEST_END = /(?:세요|십시오)[.!]?$/;
+const STATEMENT_END = /니다\.?$/;
+const REQUEST_ANYWHERE = /(?:세요|십시오)(?=[.!]|\s*(?:\||$))/;
+const SAID_BY_A_SCREEN = /「[^」]*」|"[^"]*"|“[^”]*”|`[^`]*`|\*\*.+?\*\*/g;
+
+function checkRegisterMix(strippedLines) {
+  const said = strippedLines.map((line) => line.replace(SAID_BY_A_SCREEN, ''));
+  let statements = 0;
+  let requests = 0;
+  for (const line of said) {
+    const step = STEP_RE.exec(line);
+    if (!step) continue;
+    if (REQUEST_END.test(step[1])) requests += 1;
+    else if (STATEMENT_END.test(step[1])) statements += 1;
+  }
+  // Five steps make a habit, and four in five of them make it the document's own.
+  if (statements < 5 || statements < requests * 4) return [];
+  const hits = [];
+  said.forEach((line, idx) => {
+    if (REQUEST_ANYWHERE.test(line)) hits.push({line: idx + 1, text: strippedLines[idx].trim()});
+  });
+  return hits;
+}
+
 // ── Annotation values inside a locale resource ──────────────────────────────
 // Some resource files mix screen copy with commentary addressed to whoever
 // maintains the file - a wireframe frame carries its design notes beside the
@@ -1301,6 +1331,15 @@ export function auditFile(filePath, rules, checkUntranslated, isLocaleResource =
       warnings.push({...hit, count: 1, rule: {
         source: 'heading-form', label: 'the heading is a sentence', level: 'warn', threshold: 1,
         suggestion: 'a heading is a name slot, so use a noun form - 「자료 넣기」, not 「자료를 넣는다」',
+      }});
+    }
+  }
+
+  if (isProse && !isSvg && !disabledChecks.has('register-mix')) {
+    for (const hit of checkRegisterMix(lines)) {
+      warnings.push({...hit, count: 1, rule: {
+        source: 'register-mix', label: 'a request in a document of statements', level: 'warn', threshold: 1,
+        suggestion: 'the numbered steps of this document are statements (「누릅니다」), so this sentence is one too - 「6장에서 설명합니다」, not 「6장을 보세요」',
       }});
     }
   }

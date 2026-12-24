@@ -20,7 +20,7 @@ task is registered in the glossary or the rule pack, not here
 | --- | --- | --- |
 | Chat reply · explanation · report | 합니다체; a request to the user is 「~해 주세요」 | 확인했습니다 · 디스크를 먼저 비워 주세요 |
 | Design and development documents (working documents) | -다체 declarative; the project glossary overrides | 이 화면은 목록을 표시한다 |
-| Manuals · explanatory text for readers | 합니다체; an instruction to the reader is 「~하세요」 | 저장을 누르세요 |
+| Manuals · explanatory text for readers | 합니다체; what the reader does is a statement (「저장을 누릅니다」) or a request (「저장을 누르세요」), one of the two through the whole document | 저장을 누릅니다 |
 | Screen copy | 합니다체; buttons and item names are noun phrases or short actions | 저장할 수 없습니다 · 저장 |
 | Titles · table headers · menus · labels | Noun form. No full stop, no question, no 「~한다」 | 시작하기 · 유지 조건 |
 | Text inside a diagram or figure | Noun form in 개조식 - title, card, label, note, closing line, **all of it**. No predicate ending, no relative clause, no particle inside a label, no connective ending, no author's working word | 당일 대면 대응 항목 · 근거: 경력증명서 · 착수 첫 주 처리기간 측정 |
@@ -28,6 +28,12 @@ task is registered in the glossary or the rule pack, not here
 - **Never mirror the user's register.** 반말, clipped questions, and swearing in the prompt do not
   change the answer: it stays 합니다체. `비워 달라` · `알려 달라` · `실행해 달라` do not appear in a
   reply.
+- **One document tells its reader what to do in one form.** A manual whose steps are statements
+  (「**저장**을 누릅니다」) takes no request in a lead, a note, a caution or a pointer to another
+  section: `이 장을 먼저 읽으세요` → 이 장부터 읽는 것이 좋습니다 · `6장을 보세요` → 6장에서
+  설명합니다 · `등록하지 마세요` → 등록하지 않습니다. The reader hears one such sentence as a change of
+  tone. The numbered steps of the document say which form it took, and the check `register-mix`
+  reads them. What a screen says is a quotation and keeps its own form.
 - A sentence closes on a predicate with a final ending. It does not end on a noun phrase, an
   adverbial phrase, or a connective ending. The exception is a name slot (a title, a label), and
   those take no full stop.

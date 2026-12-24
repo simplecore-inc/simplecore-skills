@@ -370,6 +370,7 @@ export function isOriginalScriptBan({source = '', suggestion = ''}) {
 export const EXEMPTABLE_CHECKS = new Map([
   ['heading-form', 'the heading is a sentence'],
   ['repeat', 'the same word twice in a row'],
+  ['register-mix', 'a request in a document of statements'],
   ['untranslated', 'possibly untranslated'],
 ]);
 export const FIXED_CHECKS = new Map([
