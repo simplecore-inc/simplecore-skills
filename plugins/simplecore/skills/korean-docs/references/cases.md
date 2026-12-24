@@ -152,8 +152,8 @@ which 248 could be paired. The first edition wrote 「지나가다」 7 times an
 sentences and twelve table headers were put back.
 
 That tally was read only where a swap repeated, and the pass was called done. A scan of every swap, one by one, then
-found more changed by formality alone, each of them once (59 lines were put back whole after it: 33 of text, 17 table
-rows, eight table headers and a section title, counted by comparing the lines of three revisions):
+found more changed by formality alone, each of them once (66 lines were put back whole after it: 38 of text, 18 table
+rows, nine table headers and a section title, counted by comparing the lines of three revisions):
 `모자랍니다` → `부족합니다`, `끊어야` → `종료해야`, `등록하는 곳` → `등록 위치`, `일찍 왔습니다` → `전에 카드를 댔습니다`.
 A restyling that never repeats is invisible to a count of repeats, so the whole list of swaps is read before a pass is
 called done, and the repeated ones are only where the reading starts.
@@ -176,6 +176,6 @@ revision found 44: the other seven were not the reference wording. Each was read
 rest were changes with a reason of their own that the report had counted as restores. One table header that had been
 corrected for a reason was put back with the others and had to be corrected again. And the record of the pass first
 gave totals, 70 sentences and nine headers, that no computation stood behind; the comparison of the revisions counts
-another unit, whole lines, and gave the 59 above. The document had a second edition in English, written sentence for sentence: one sentence put back in Korean
+another unit, whole lines, and gave the 66 above. The document had a second edition in English, written sentence for sentence: one sentence put back in Korean
 left its English twin following the wording that had been given up, and one sentence put back had no twin at all. The
 check of the two editions compared headings, rows and labels and passed both.
