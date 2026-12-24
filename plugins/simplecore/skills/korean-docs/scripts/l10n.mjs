@@ -255,10 +255,77 @@ function formatOf(kind, file) {
   if (file.endsWith(".ts") || file.endsWith(".tsx")) return "ts";
   if (file.endsWith(".json")) return "json";
   if (file.endsWith(".properties")) return "properties";
+  if (file.endsWith(".ftl")) return "fluent";
+  if (file.endsWith(".yml") || file.endsWith(".yaml")) return "yaml";
   if (file.endsWith(".md")) return "markdown";
   if (file.endsWith(".html") || file.endsWith(".htm")) return "html";
   if (file.endsWith(".svg")) return "svg";
   return "text";
+}
+
+/** Formats that hold a catalogue: values under keys, each one a piece of copy somebody reads. */
+const CATALOGUE_FORMATS = new Set(["json", "properties", "ts", "fluent", "yaml"]);
+
+const REGISTERS = ["screen", "manual", "plain", "spoken"];
+
+/**
+ * The register the named files are read in where no declared kind covers them (`--register`).
+ *
+ * A kind states its register in `.claude/l10n.json`. A catalogue no kind covers has none, and read
+ * as plain it never meets the rules written for a screen, although it holds nothing but screen
+ * copy. Whoever names the file on the command line can name what it is.
+ */
+let NAMED_REGISTER = null;
+
+/** The register a file is read in: its kind's, or for a file no kind covers the one the caller named. */
+function registerOf(entry) {
+  const spec = CONFIG.kinds[entry.kind];
+  return spec ? (spec.register ?? "plain") : (NAMED_REGISTER ?? "plain");
+}
+
+/** Whether a file is a catalogue that no declared kind covers. */
+function isLooseCatalogue(entry) {
+  return !CONFIG.kinds[entry.kind] && CATALOGUE_FORMATS.has(entry.format);
+}
+
+/**
+ * What a run has to say about how it read its files, one line each.
+ *
+ * Two readings are narrower than the name of the file promises, and neither shows in a count of
+ * files or of findings. A catalogue outside every declared kind is read in the plain register
+ * unless the caller named another, so the rules written for screen copy stay silent on a file
+ * that holds nothing else. A file of a type with no reader is read line by line, its keys and its
+ * code as prose. A zero over either is the zero of a check that did not look
+ * (references/cases.md).
+ */
+function readingNotes(entries) {
+  const notes = [];
+  const names = (list) => {
+    const shown = list.slice(0, 5).map((e) => shortPath(e.file)).join(" · ");
+    return list.length > 5 ? `${shown} · and ${list.length - 5} more` : shown;
+  };
+  const loose = entries.filter(isLooseCatalogue);
+  if (loose.length) {
+    const count = `${loose.length} catalogue ${loose.length === 1 ? "file" : "files"} outside every declared kind`;
+    if (NAMED_REGISTER) {
+      notes.push(`${count}, read in the ${NAMED_REGISTER} register as named (--register): ${names(loose)}`);
+    } else {
+      notes.push(`${count}, read in the plain register: ${names(loose)}`);
+      notes.push(
+        `  the rules written for screen copy and the resource audit did not run on ${loose.length === 1 ? "it" : "them"} -` +
+          " name the register (--register screen) or declare the kind in .claude/l10n.json",
+      );
+    }
+  }
+  const unread = entries.filter(
+    (e) => !CONFIG.kinds[e.kind] && e.format === "text" && /\.[A-Za-z0-9]+$/.test(e.file) && !/\.(txt|text)$/i.test(e.file),
+  );
+  if (unread.length) {
+    notes.push(
+      `${unread.length} ${unread.length === 1 ? "file" : "files"} of a type with no reader, read line by line with keys and code as prose: ${names(unread)}`,
+    );
+  }
+  return notes;
 }
 
 /**
@@ -612,6 +679,196 @@ function segmentsProperties(src) {
 }
 
 /**
+ * Fluent (`.ftl`): the text of a message, a term, an attribute and a variant, never an identifier,
+ * a selector or a comment.
+ *
+ * One segment for each line of text, so an offset is a place in the file. A placeable that closes
+ * on its line (`{ $count }`, `{ -brand }`) stays in the text, because the sentence is read with its
+ * value in place. The opening of a select expression (`{ $count ->`), a variant key (`[one]`,
+ * `*[other]`) and the closing brace are syntax and are left out. The key is the message id, with
+ * `.attribute` and `[variant]` after it. A line whose pattern goes on, on the next line or in the
+ * variants of a select expression, carries that in `after`: a rule that judges the end of a label
+ * must not take a line break inside a value for that end.
+ *
+ * **A line that opens neither a message, a term nor a comment is refused.** The extension is
+ * shared with other formats (a FreeMarker template), and such a file read as a catalogue yields
+ * next to no values and reports clean.
+ */
+function segmentsFluent(src) {
+  const lines = src.split("\n");
+  const found = [];
+  let offset = 0;
+  let key = null; // the message or term the indented lines below belong to
+  let label = null; // the key with its attribute or variant
+  const outer = []; // the labels of the select expressions still open
+  const refuse = (n, why) => {
+    throw new Error(`not a Fluent catalogue - line ${n + 1} ${why}: ${lines[n].trim().slice(0, 48)}`);
+  };
+  for (let n = 0; n < lines.length; n += 1) {
+    const start = offset;
+    offset += lines[n].length + 1;
+    const line = lines[n].replace(/\r$/, "");
+    if (!line.trim()) continue;
+    const lead = line.length - line.trimStart().length;
+    const rest = line.slice(lead);
+    let from;
+    let continues = false; // this line goes on with the text of the line above
+    if (outer.length) {
+      if (rest.startsWith("}")) {
+        label = outer.pop();
+        from = lead + 1;
+        continues = true;
+      } else {
+        const variant = /^\*?\[[ \t]*([^\]]*?)[ \t]*\][ \t]*/.exec(rest);
+        if (variant) {
+          label = `${outer[outer.length - 1]}[${variant[1]}]`;
+          from = lead + variant[0].length;
+        } else {
+          from = lead;
+          continues = true;
+        }
+      }
+    } else if (lead === 0) {
+      if (rest.startsWith("#")) {
+        key = null;
+        continue;
+      }
+      const entry = /^(-?[A-Za-z][A-Za-z0-9_-]*)[ \t]*=[ \t]*/.exec(rest);
+      if (!entry) refuse(n, "opens no message, term or comment");
+      key = entry[1];
+      label = key;
+      from = entry[0].length;
+    } else {
+      if (key === null) refuse(n, "is indented under no message");
+      const attribute = /^\.([A-Za-z][A-Za-z0-9_-]*)[ \t]*=[ \t]*/.exec(rest);
+      if (attribute) {
+        label = `${key}.${attribute[1]}`;
+        from = lead + attribute[0].length;
+      } else {
+        from = lead;
+        continues = true;
+      }
+    }
+    let value = line.slice(from);
+    // A select expression opens at the end of a line and its variants follow on their own lines.
+    const select = /\{[^{}]*->[ \t]*$/.exec(value);
+    if (select) value = value.slice(0, select.index);
+    const text = value.trim();
+    if (text) {
+      const at = start + from + (value.length - value.trimStart().length);
+      found.push({ seg: segment(at, at + text.length, text, label), continues, opens: Boolean(select) });
+    } else if (select && found.length && continues) {
+      found[found.length - 1].opens = true;
+    }
+    if (select) outer.push(label);
+  }
+  if (outer.length) throw new Error("not a Fluent catalogue - a select expression is never closed");
+  for (let i = 0; i < found.length; i += 1) {
+    const next = found[i + 1];
+    if (found[i].opens) found[i].seg.after = " ";
+    else if (next?.continues && next.seg.key === found[i].seg.key) found[i].seg.after = `\n${next.seg.text}`;
+  }
+  return found.map((f) => f.seg);
+}
+
+/**
+ * YAML (`.yml` · `.yaml`): the scalar values of nested mappings, never a key or a comment.
+ *
+ * A catalogue is a mapping of keys to strings, nested or flat, and that is all this reads: a
+ * plain, a single-quoted or a double-quoted scalar on the line of its key, the lines of a block
+ * scalar (`|` · `>`), and the scalar items of a list. The key is the path of the mapping keys joined
+ * by dots. A quoted scalar is returned as it is written, escapes included, so an offset is a
+ * place in the file.
+ *
+ * **Every other form is refused**: a flow collection, an anchor, an alias, a tag, a mapping inside
+ * a list, a quoted scalar that does not close on its line. A reader that skipped what it does not
+ * know would report a catalogue clean over the values it never read.
+ */
+function segmentsYaml(src) {
+  const lines = src.split("\n");
+  const segments = [];
+  const path = []; // [indent, key] of the mappings the current line stands in
+  let offset = 0;
+  let block = null; // { indent, key } while the lines of a block scalar follow
+  let items = null; // { indent, key, n } while the items of a list follow
+  const refuse = (n, why) => {
+    throw new Error(`a YAML form the catalogue reader does not read - line ${n + 1} ${why}: ${lines[n].trim().slice(0, 48)}`);
+  };
+  // The scalar that starts at `from` on a line: [start, end] of its text, or null for none.
+  const scalar = (n, line, from) => {
+    const first = line[from];
+    if (first === '"' || first === "'") {
+      let i = from + 1;
+      for (; i < line.length; i += 1) {
+        if (first === '"' && line[i] === "\\") i += 1;
+        else if (line[i] === first) {
+          if (first === "'" && line[i + 1] === "'") i += 1;
+          else break;
+        }
+      }
+      if (i >= line.length) refuse(n, "holds a quoted scalar that does not close on its line");
+      if (line.slice(i + 1).replace(/[ \t]+#.*$/, "").trim()) refuse(n, "holds text after a quoted scalar");
+      return [from + 1, i];
+    }
+    if ("[{&*!|>%@`".includes(first)) refuse(n, "holds a flow collection, an anchor, an alias or a tag");
+    const plain = line.slice(from).replace(/[ \t]+#.*$/, "").trimEnd();
+    return plain ? [from, from + plain.length] : null;
+  };
+  for (let n = 0; n < lines.length; n += 1) {
+    const start = offset;
+    offset += lines[n].length + 1;
+    const line = lines[n].replace(/\r$/, "");
+    const lead = line.length - line.trimStart().length;
+    const rest = line.slice(lead);
+    if (block) {
+      if (!rest || lead > block.indent) {
+        if (rest) segments.push(segment(start + lead, start + line.length, rest, block.key));
+        continue;
+      }
+      block = null;
+    }
+    if (!rest || rest.startsWith("#") || rest === "---" || rest === "...") continue;
+    if (/^\t/.test(line)) refuse(n, "is indented with a tab");
+    if (rest === "-" || rest.startsWith("- ")) {
+      if (!items || lead < items.indent) refuse(n, "holds a list item under no key");
+      const from = lead + 1 + (rest.length - 1 - rest.slice(1).trimStart().length);
+      const body = line.slice(from);
+      if (/^(?:"[^"]*"|'[^']*'|[^\s"'#][^#]*?):(?:[ \t]|$)/.test(body)) refuse(n, "holds a mapping inside a list");
+      const span = body ? scalar(n, line, from) : null;
+      if (span && span[1] > span[0]) segments.push(segment(start + span[0], start + span[1], line.slice(span[0], span[1]), `${items.key}[${items.n}]`));
+      items.n += 1;
+      continue;
+    }
+    const entry = /^(?:"((?:[^"\\]|\\.)*)"|'((?:[^']|'')*)'|([^\s"'#][^#]*?))[ \t]*:(?=[ \t]|$)[ \t]*/.exec(rest);
+    if (!entry) refuse(n, "is neither a key nor a list item");
+    while (path.length && path[path.length - 1][0] >= lead) path.pop();
+    const name = entry[1] ?? entry[2] ?? entry[3];
+    const key = [...path.map(([, k]) => k), name].join(".");
+    const from = lead + entry[0].length;
+    const body = line.slice(from).replace(/^#.*$/, "");
+    items = null;
+    if (!body.trim()) {
+      // A key with nothing after it opens a mapping or a list on the lines below.
+      path.push([lead, name]);
+      items = { indent: lead, key, n: 0 };
+      continue;
+    }
+    if (/^[|>][+-]?\d?[ \t]*(#.*)?$/.test(body)) {
+      block = { indent: lead, key };
+      continue;
+    }
+    const span = scalar(n, line, from);
+    if (span && span[1] > span[0]) segments.push(segment(start + span[0], start + span[1], line.slice(span[0], span[1]), key));
+  }
+  // The lines of one block scalar are one value: each line but the last goes on.
+  for (let i = 0; i + 1 < segments.length; i += 1) {
+    const [a, b] = [segments[i], segments[i + 1]];
+    if (a.key === b.key && !/[\[\]]/.test(a.key) && src.slice(a.end, b.start).trim() === "") a.after = `\n${b.text}`;
+  }
+  return segments;
+}
+
+/**
  * HTML: text nodes only.
  *
  * Attributes are skipped wholesale. That is deliberate for Thymeleaf - `th:text="${x}"`
@@ -780,7 +1037,7 @@ function segmentsMarkdown(src) {
  * @param seg the segment
  */
 function isSpoken(entry, seg) {
-  return seg.spoken === true || CONFIG.kinds[entry.kind]?.register === "spoken";
+  return seg.spoken === true || registerOf(entry) === "spoken";
 }
 
 /**
@@ -1209,6 +1466,8 @@ function segmentsText(src) {
 const EXTRACTORS = {
   json: segmentsJson,
   properties: segmentsProperties,
+  fluent: segmentsFluent,
+  yaml: segmentsYaml,
   ts: segmentsTsObject,
   html: segmentsHtml,
   svg: segmentsSvg,
@@ -1312,8 +1571,10 @@ function escapeRegex(s) {
 
 const HANGUL = /[가-힣]/;
 // `%1$s` is Android's positional form of `%s`; a strings.xml value made only of those and a
-// separator (`%1$s ~ %2$s`) is a template, not an untranslated string.
-const PLACEHOLDER = /\{\{[^}]+\}\}|\{[0-9A-Za-z_.]+\}|\$\{[^}]+\}|%(\d+\$)?[sd]/g;
+// separator (`%1$s ~ %2$s`) is a template, not an untranslated string. A Fluent placeable is
+// written with spaces inside the braces and a sigil: a variable (`{ $count }`), a term (`{ -app }`),
+// a message or one of its attributes (`{ menu.title }`).
+const PLACEHOLDER = /\{\{[^}]+\}\}|\{[0-9A-Za-z_.]+\}|\{[ \t]*[$-]?[A-Za-z][\w-]*(?:\.[A-Za-z][\w-]*)?[ \t]*\}|\$\{[^}]+\}|%(\d+\$)?[sd]/g;
 
 // A step that prints warnings and exits 0 reads as clean in the sweep summary, which is the
 // only part of the output a reader reaches on a long run. Each command records what it warned
@@ -1757,6 +2018,76 @@ function lensDrift() {
  */
 const EXTRACTOR_CASES = [
   {
+    what: "fluent: a message, a term and a placeable are read, a comment and an id are not",
+    of: () => segmentsFluent,
+    src: "# Home\nhome-title = 최근 파일\n-app = PACS Card Printer\nmenu-quit = { -app } 종료\ncopy-name = { $name } 복사본\n",
+    want: ["최근 파일", "PACS Card Printer", "{ -app } 종료", "{ $name } 복사본"],
+    wantKeys: ["home-title", "-app", "menu-quit", "copy-name"],
+  },
+  {
+    // The selector, the variant keys and the closing brace are syntax. Read as text, `[one]` would
+    // open every variant and no rule anchored on the start of a label would reach one.
+    what: "fluent: the variants of a select expression are read, each under its own key",
+    of: () => segmentsFluent,
+    src: "selection-count = { $count ->\n        [one] 개체 1개 선택\n       *[other] 개체 { $count }개 선택\n    }\nnext = 다음\n",
+    want: ["개체 1개 선택", "개체 { $count }개 선택", "다음"],
+    wantKeys: ["selection-count[one]", "selection-count[other]", "next"],
+    loud: ["^개체 1개 선택$", "개 선택$"],
+  },
+  {
+    what: "fluent: a value that goes on is not the end of a label, and an attribute has its own key",
+    of: () => segmentsFluent,
+    src: "summary = { -app } · { $count ->\n    [one] 개체 1개\n   *[other] 개체 { $count }개\n}\nhint =\n    첫 줄입니다.\n    둘째 줄입니다.\n    .title = 도움말\n",
+    want: ["{ -app } ·", "개체 1개", "개체 { $count }개", "첫 줄입니다.", "둘째 줄입니다.", "도움말"],
+    wantKeys: ["summary", "summary[one]", "summary[other]", "hint", "hint", "hint.title"],
+    wantAfter: [" ", "", "", "\n둘째 줄입니다.", "", ""],
+    silent: ["첫 줄입니다\\.$", "·$"],
+    loud: ["둘째 줄입니다\\.$", "^도움말$"],
+  },
+  {
+    // The extension belongs to FreeMarker templates as well. Read as a catalogue, a template
+    // yields no values at all and the sweep over it says clean.
+    what: "fluent: a file that is not a catalogue is refused",
+    of: () => segmentsFluent,
+    src: "<#if user??>\n  <p>안녕하세요</p>\n</#if>\n",
+    throws: "opens no message, term or comment",
+  },
+  {
+    what: "fluent: text under no message is refused",
+    of: () => segmentsFluent,
+    src: "# 머리말\n    떠 있는 줄\n",
+    throws: "is indented under no message",
+  },
+  {
+    what: "yaml: quoted and plain values are read, a key and a comment are not",
+    of: () => segmentsYaml,
+    src: "mon: \"모니터링\"\nmon/dashboard: \"대시보드\"\n# note\nplain: 실시간 상태 # trailing\nsingle: '카드 사용 횟수'\nempty: \"\"\n",
+    want: ["모니터링", "대시보드", "실시간 상태", "카드 사용 횟수"],
+    wantKeys: ["mon", "mon/dashboard", "plain", "single"],
+    loud: ["^모니터링$", "실시간 상태$"],
+    silent: ["note", "trailing", "mon"],
+  },
+  {
+    what: "yaml: a nested mapping gives its path as the key, and a block scalar its lines",
+    of: () => segmentsYaml,
+    src: "menu:\n  file:\n    open: \"열기\"\n  edit: 편집\nhelp: |\n  첫 줄입니다.\n  둘째 줄입니다.\nlist:\n  - \"하나\"\n  - 둘\n",
+    want: ["열기", "편집", "첫 줄입니다.", "둘째 줄입니다.", "하나", "둘"],
+    wantKeys: ["menu.file.open", "menu.edit", "help", "help", "list[0]", "list[1]"],
+    wantAfter: ["", "", "\n둘째 줄입니다.", "", "", ""],
+  },
+  {
+    what: "yaml: a form the reader does not know is refused, not skipped",
+    of: () => segmentsYaml,
+    src: "labels: { open: \"열기\", save: \"저장\" }\n",
+    throws: "a YAML form the catalogue reader does not read",
+  },
+  {
+    what: "yaml: a mapping inside a list is refused",
+    of: () => segmentsYaml,
+    src: "items:\n  - name: 값\n",
+    throws: "a mapping inside a list",
+  },
+  {
     what: "wireframe: emphasis inside a sentence does not cut the sentence",
     of: () => segmentsWireframe,
     src: "const a = '앱이 고정하는 것은 <b>무엇에 동의했는가</b>인 범위 셋뿐이다.<br>' +\n  '<b>범위 셋은 각각 켜고 끈다.</b> 사진을 붙일 수 없다.';",
@@ -2004,7 +2335,18 @@ const MISS_CONTEXTS = [
 function extractorProblems() {
   const problems = [];
   for (const test of EXTRACTOR_CASES) {
-    const got = test.of()(test.src);
+    let got;
+    try {
+      got = test.of()(test.src);
+    } catch (err) {
+      // A reader refuses a source by throwing, and the case names the reason it expects.
+      if (!test.throws || !String(err.message).includes(test.throws)) problems.push([test.what, `threw: ${err.message}`]);
+      continue;
+    }
+    if (test.throws) {
+      problems.push([test.what, `should be refused (${test.throws}) but was read: ${JSON.stringify(got.map((s) => s.text))}`]);
+      continue;
+    }
     const texts = got.map((s) => s.text);
     if (texts.length !== test.want.length || texts.some((t, i) => t !== test.want[i])) {
       problems.push([test.what, `expected ${JSON.stringify(test.want)} · got ${JSON.stringify(texts)}`]);
@@ -2014,6 +2356,13 @@ function extractorProblems() {
     if (slipped) {
       problems.push([test.what, `offset does not line up: ${JSON.stringify(slipped.text)}`]);
       continue;
+    }
+    if (test.wantKeys) {
+      const keys = got.map((s) => s.key);
+      if (keys.some((k, i) => k !== test.wantKeys[i])) {
+        problems.push([test.what, `keys expected ${JSON.stringify(test.wantKeys)} · got ${JSON.stringify(keys)}`]);
+        continue;
+      }
     }
     if (test.wantAfter) {
       const after = got.map((s) => s.after ?? "");
@@ -2226,8 +2575,8 @@ function cmdRulesScan(opts) {
     // A rule may name the registers it is written for. 「~할 수 있습니다」 standing in for an
     // instruction is a defect on a screen, where guidance has to say do or does, and the ordinary
     // way a reference manual states a capability (references/cases.md). The register comes from
-    // the declared kind; a document with no kind is "plain".
-    const register = CONFIG.kinds[entry.kind]?.register ?? "plain";
+    // the declared kind; a file no kind covers is "plain" unless the caller named its register.
+    const register = registerOf(entry);
     // Errors first, so that within a family the narrow error rule claims a place before the broad
     // warning rule that would report the same words again.
     const applicable = active
@@ -2313,6 +2662,8 @@ function cmdRulesScan(opts) {
       ` · ${active.length} rules applied · ${entries.length} files`,
   );
   if (named?.skipped.length) console.log(C.dim(`skipped by audit.exclude: ${named.skipped.join(" · ")}`));
+  // The sweep prints these in its summary; a standalone run has no other place to say them.
+  if (!opts.noFooter) for (const note of readingNotes(entries)) console.log(C.yellow(note));
   if (!opts.explain && errors + warnings > 0) console.log(C.dim("--explain prints each rule's full reasoning"));
   // A zero from `rules` is the sentence pack's zero. The base glossary is judged by `check`, and a
   // project with no glossary has no write-time hook to run it, so a standalone `rules` names what
@@ -2529,7 +2880,7 @@ function cmdSuspects(opts) {
       // only produces noise. Same for a markdown table row, which is a grid of cells.
       if (seg.text.trim().startsWith("|")) continue;
       if (!/[.!?]|습니다|입니다|한다|이다|된다/.test(seg.text) && seg.text.length < 40) continue;
-      const { score, hits } = scoreSuspect(seg.text, CONFIG.kinds[entry.kind]?.register);
+      const { score, hits } = scoreSuspect(seg.text, registerOf(entry));
       if (score < min) continue;
       found.push({
         file: entry.file,
@@ -2704,7 +3055,8 @@ function cmdSweep(opts) {
     cmdSuspects({ ...opts, json: false, limit: opts.limit ?? 20 });
     return 0;
   });
-  if (Object.keys(CONFIG.kinds).length) {
+  const namedCatalogues = NAMED_REGISTER && paths.length ? pathEntries(paths, "audit").entries.filter(isLooseCatalogue) : [];
+  if (Object.keys(CONFIG.kinds).length || namedCatalogues.length) {
     run("audit", () => cmdAudit({ ...opts, json: false }));
   } else {
     banner("audit");
@@ -2719,6 +3071,7 @@ function cmdSweep(opts) {
     `files in the sentence sweep: ${entries.length} · glossary rules: ${ruleSet().rules.length}` +
       ` · sentence rules: ${rulePacks().active.length} · lens: ${readLens() ? "loaded" : "missing"}`,
   );
+  for (const note of readingNotes(entries)) console.log(C.yellow(note));
   for (const [name, code, warns, candidates] of steps) {
     const mark =
       code === null
@@ -2857,10 +3210,16 @@ function cmdAudit(opts) {
   const DISABLED_CHECKS = disabledChecks();
   const findings = { untranslated: [], banned: [], bannedWarn: [], particles: [], missingPair: [] };
 
-  const koEntries = discover({ ...opts, lang: "ko", command: "audit" });
+  // A catalogue named on the command line with its register is audited beside the declared kinds:
+  // it is copy of the same sort, and the bans written for a screen, the missing translations and
+  // the particles after a counter are judged here and nowhere else.
+  const named = NAMED_REGISTER && opts.paths?.length ? pathEntries(opts.paths, "audit").entries.filter(isLooseCatalogue) : [];
+  const hasKinds = Object.keys(CONFIG.kinds).length > 0;
+  if (!hasKinds && !named.length) requireKinds();
+  const koEntries = [...(hasKinds ? discover({ ...opts, lang: "ko", command: "audit" }) : []), ...named];
   for (const entry of koEntries) {
     const { src, segments } = readSegments(entry);
-    const isScreen = CONFIG.kinds[entry.kind]?.register === "screen";
+    const isScreen = registerOf(entry) === "screen";
     // Level and per-file threshold semantics carry over from the glossary: a
     // 경고(N+) rule only reports when the file crosses N hits.
     const perRule = new Map();
@@ -3031,6 +3390,7 @@ const USAGE = `
 ${C.bold("l10n.mjs")} - checks a project's Korean under one set of rules, documents and resources alike
 
   ${C.bold("sweep")}    [paths...] [--all] [--strict] [--explain]  the pack test, then every check below in one run, closed by what reached what
+           [--register R]                           read the named files no kind covers as screen · manual · plain · spoken copy
   ${C.bold("check")}    [paths...] [--all] [--strict]            glossary audit of documents (the hook's engine and judgement)
            [--untranslated] [--list-rules] [--init]
   ${C.bold("rules")}    [paths...] [--scope S] [--all] [--json]  sentence-rule sweep; --explain prints full reasons, --strict fails on warnings
@@ -3038,6 +3398,7 @@ ${C.bold("l10n.mjs")} - checks a project's Korean under one set of rules, docume
   ${C.bold("suspects")} [paths...] [--min N] [--limit N] [--json] rank the sentences that read as translated
   ${C.bold("lens")}     [paths...] [--count] [--json]            the reading lens: candidates for a person, never verdicts
   ${C.bold("audit")}    [--kind K] [--json]                      resources: missing translations, banned spellings, paired languages
+           [paths... --register R]                  and the named catalogues no kind covers
   ${C.bold("list")}     [--kind K] [--lang L] [--json]           list the resource files
   ${C.bold("stats")}    [--json]                                 count strings by kind and language
   ${C.bold("grep")}     <pattern> [--regex] [--kind K] [--lang L] search the copy values
@@ -3061,7 +3422,9 @@ correctly can end up reading 「라이선스 수량 라이선스 하나가」. N
   6. ${C.bold("lens")} · in-order reading   what no rule knows; the reader's part, not the tool's
 
 ${C.bold("Paths.")} rules · suspects · lens take files or directories. A file under the project keeps its
-declared kind; a file outside it - a draft in a scratch directory - is read as a document. audit.exclude
+declared kind; a file outside it - a draft in a scratch directory - is read as a document. A catalogue no
+kind covers (.ftl · .yml · .json · .properties) is read in the plain register unless --register names
+another, and the run says which it was. audit.exclude
 is honoured and the skipped names are printed. The write-time hook runs check and rules on the file
 it just wrote, so every sentence rule bites at the moment of writing.
 
@@ -3097,6 +3460,8 @@ function parseArgs(argv) {
     else if (a.startsWith("--scope=")) opts.scope = a.slice(8);
     else if (a === "--root") opts.root = argv[++i];
     else if (a.startsWith("--root=")) opts.root = a.slice(7);
+    else if (a === "--register") opts.register = argv[++i];
+    else if (a.startsWith("--register=")) opts.register = a.slice(11);
     else if (a === "--kind") opts.kind = argv[++i];
     else if (a === "--lang") opts.lang = argv[++i];
     else if (a === "--patch") opts.patch = argv[++i];
@@ -3128,6 +3493,13 @@ function main() {
   const opts = parseArgs(argv);
   const [command, ...rest] = opts._;
   try {
+    if (opts.register !== undefined) {
+      if (!REGISTERS.includes(opts.register)) throw new Error(`Unknown register: ${opts.register} - ${REGISTERS.join(" · ")}`);
+      // The register is said of the files named beside it. With none named it would say nothing,
+      // and the run would read as one made in that register.
+      if (!rest.length) throw new Error("--register names how the named files are read: name the files beside it");
+      NAMED_REGISTER = opts.register;
+    }
     switch (command) {
       case "list":
         return cmdList(opts);
@@ -3144,7 +3516,7 @@ function main() {
             "  Pull the positions with rules · audit, rewrite the sentences, and feed them back with apply --patch.",
         );
       case "audit":
-        return cmdAudit(opts);
+        return cmdAudit({ ...opts, paths: rest });
       case "rules":
         if (opts.test) return cmdRulesTest(opts);
         return cmdRulesScan({ ...opts, paths: rest });

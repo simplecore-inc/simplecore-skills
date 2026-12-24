@@ -55,6 +55,20 @@ register only.
 On a 119-file manual the rule fired 467 times, and every hit was a capability sentence. As lens
 candidates the same sentences were a wall, not reading material.
 
+## A catalogue read as plain prose
+
+Rule: `references/audit-tooling.md`, SVG and locale resources - a catalogue no kind covers is named
+with its register.
+
+A Korean Fluent catalogue of 776 lines was swept by its path in a project that declares no kinds.
+The sentence rules came back clean, and four hints in it said 「~할 수 있습니다」 where a screen has to
+say what to do; one of the four had been rewritten in that same review. The file had no reader, so
+it was read line by line with its ids as prose, in the plain register, and the rule written for the
+screen register never ran. Nothing in the output said which register the file had been read in.
+Copied into a scratch project that declared it as screen copy, the same file gave the four errors
+at once. The YAML catalogues of the other applications of that repository had the same reading:
+eight files named with `--register screen` gave 154 hits of the same rule.
+
 ## Question-form labels
 
 Rule: `RULES.base.json`, `question-as-field-label`.

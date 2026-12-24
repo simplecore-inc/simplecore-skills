@@ -18,6 +18,7 @@ One script, `scripts/l10n.mjs`, checks documents and locale resources with the s
 T="${CLAUDE_PLUGIN_ROOT}/skills/korean-docs/scripts/l10n.mjs"
 node "$T" sweep [paths...]       # rules --test, then check · rules · suspects · audit (when declared) · lens (first candidates), then what reached what
   --all --strict --explain --untranslated   # passed through to the commands that take them
+  --register R      # read the named files no kind covers as screen · manual · plain · spoken copy
 node "$T" check [paths...]       # document audit - audit.paths, or the whole project (same judgement as the hook)
   --all             # ignore audit.paths and take the whole project
   --strict          # treat warnings as failures
@@ -28,6 +29,7 @@ node "$T" check [paths...]       # document audit - audit.paths, or the whole pr
   --init            # create a .claude/GLOSSARY.md template
   --init-l10n       # create the .claude/l10n.json + .claude/l10n-rules.json skeleton
 node "$T" audit [--kind K]       # resource audit - missing translations · banned spellings · particles · paired language files
+  [paths...] --register R   # and the named catalogues no kind covers
 node "$T" rules --test           # verify the rule pack against its own hit/miss examples
 node "$T" rules [paths...] [--scope S] [--explain] [--strict]  # sentence-rule sweep (changes nothing); errors set the exit code, --strict adds warnings
   --all             # list every hit, and ignore audit.paths as check --all does
@@ -276,8 +278,9 @@ Which paths hold locale resources is declared by the project in `kinds`. The ski
 layout.
 
 - `kinds.<name>`: `label` · `patterns` (glob) · `languages` · `format` (`json` · `properties` · `ts`
-  · `markdown` · `html` · `wireframe` · `text` · `auto`) · `register` · `exclude` · `optIn` ·
-  `stemKey`.
+  · `fluent` · `yaml` · `markdown` · `html` · `wireframe` · `text` · `auto`) · `register` · `exclude` ·
+  `optIn` · `stemKey`. `auto` takes the format from the extension: `.ftl` is `fluent`, `.yml` and
+  `.yaml` are `yaml`.
 - `register`: `"screen"` (screen copy, 합니다체) · `"manual"` (reader-facing 합니다체 prose) ·
   `"spoken"` (a speaker script, [A speaker script](#a-speaker-script---l10nspoken)) · omitted (a
   -다체 working document). Checks that only mean something in one register are gated on this
@@ -422,6 +425,34 @@ documents in -다체), the check runs in both directions.
 
 ## SVG and locale resources
 
+- **A catalogue no kind covers is read in the plain register, and the run says so.** A register comes
+  from a declared kind. A catalogue named by its path in a project that declares none (a Fluent
+  `.ftl`, a YAML, JSON or properties bundle) has no register, so the rules written for screen copy
+  stay silent on a file that holds nothing else, and `audit` does not read it. `--register screen`
+  beside the paths names what the files are: `rules` and `suspects` read them in that register and
+  `audit` judges them as it judges a declared kind (the bans written for a screen, values with no
+  Hangul, particles after a counter). `sweep` and a standalone `rules` print one line for the
+  catalogues no kind covers, with the register they were read in, and one for the files of a type
+  with no reader, which are read line by line with their keys and code as prose. Read those lines
+  before the counts: a zero over a file read that way is the zero of a check that did not look
+  ([cases.md](cases.md)). A project whose catalogues are swept often declares the kind instead;
+  once any kind is declared, `rules` · `suspects` · `lens` read the declared kinds alone by default,
+  so the documents need a kind of their own in the same file.
+- **What the `fluent` reader returns.** The text of each message, term, attribute and variant of a
+  select expression, one segment for each line of text, keyed by the message id with `.attribute`
+  or `[variant]` after it. A placeable that closes on its line (`{ $count }`, `{ -brand }`) stays in
+  the text; an id, a comment, a selector (`{ $count ->`), a variant key and a closing brace are not
+  read. A line of a value that goes on carries the next line as its right context, so a rule that
+  judges the end of a label does not fire in the middle of a value. A file under this extension that
+  is not a catalogue (a FreeMarker template) is refused with the line that gave it away.
+- **What the `yaml` reader returns.** The scalar values of nested mappings, keyed by the path of
+  their keys joined with dots: a plain, a single-quoted or a double-quoted scalar on the line of its
+  key, the lines of a block scalar, and the scalar items of a list. A quoted scalar is returned as it
+  is written, escapes included. Every other form is refused with its line (a flow collection, an
+  anchor, an alias, a tag, a mapping inside a list, a quoted scalar that does not close on its line):
+  a reader that skipped what it does not know would report a catalogue clean over values it never
+  read. A kind whose YAML holds such forms declares `format: "text"` and is read line by line, which
+  the summary then says.
 - The body of `<text>` · `<tspan>` in an `.svg` is checked as a document. Tags, attributes, and path
   data are ignored. After changing text, re-render with the `svg-diagrams` skill and check for
   overflow and clipping. A mermaid code block inside a document is preserved as is.

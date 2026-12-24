@@ -56,10 +56,11 @@ not offer to create it.
 
 - Run `sweep`. It verifies the rule pack, then runs every check - `check` · `rules` · `suspects` ·
   `audit` when resource kinds are declared · the lens, listing its first candidates - and closes
-  with what reached what: the file count, the glossary and sentence rule counts, and whether the
-  lens loaded. Read that line before reading any zero as a pass; a zero over zero files is not a
-  pass. When running one command on its own, insert a deliberate violation, confirm the check
-  reaches it, and delete it.
+  with what reached what: the file count, the glossary and sentence rule counts, whether the lens
+  loaded, and how it read a catalogue no kind covers or a file of a type it has no reader for.
+  Read those lines before reading any zero as a pass; a zero over zero files is not a pass, and
+  neither is a zero over a screen catalogue read as plain prose. When running one command on its
+  own, insert a deliberate violation, confirm the check reaches it, and delete it.
 - Fix each finding when it is found, then report. Do not stop because the count is large, because
   the types are varied, because a new rule has to be registered, or because the skill repository
   has to be edited. Do not end a turn with 「진행할까요」 · 「어느 쪽으로 할까요」.
@@ -89,12 +90,19 @@ node "$T" check [paths...]   # glossary audit alone (the write-time hook's first
 node "$T" rules [paths...]   # sentence-rule sweep alone (the hook's second run); --test verifies the pack
 node "$T" suspects [paths...]  # sentences that read as translated, ranked
 node "$T" lens [paths...]    # the reading lens: candidates for a person, never verdicts
-node "$T" audit              # locale-resource audit (needs .claude/l10n.json)
+node "$T" audit              # locale-resource audit (needs .claude/l10n.json, or paths with --register)
 ```
 
 `rules` · `suspects` · `lens` take a file or a directory, and a file outside the project - a reply
 drafted in the scratch directory - is read as a document, which is how a reply gets a machine's eyes
 before it goes out.
+
+**A catalogue of screen copy is swept in the screen register.** A kind declared in
+`.claude/l10n.json` carries its register. A catalogue no kind covers (a Fluent `.ftl`, a YAML, JSON
+or properties bundle named by its path) is read as plain prose: the rules written for screen copy
+do not run on it and `audit` does not read it. Name what it is beside the paths,
+`sweep --register screen <catalogue>`, and read the line of the summary that says which register
+each such file was read in.
 
 Flags, the hook, the declaration files, how to write a rule, and how to confirm somebody else's
 finding are in [references/audit-tooling.md](references/audit-tooling.md). Read it when running the
