@@ -31,6 +31,14 @@ question, and the runner sends nothing while a request of the file is in that fo
 unattended sends the known pair with every run, and its reader refuses the answers of a run whose pair
 came back wrong.
 
+A request has a ceiling of its own, apart from the size of one image: with two 1440 px pictures, 36 `noul`
+questions were answered and 44 were refused (400 `max_tokens_exceeded`, and 413 from 60). A builder splits the
+questions about one item over several requests rather than sending them in one.
+
+A builder puts a digest of the state and the questions into the id of each request, and its reader ends as
+failed where an id it expects has no answer: answers kept from before a question changed are otherwise read
+against the new question, by the id the two share.
+
 ## The passes
 
 Run each pass whenever its trigger happens, not only when asked. Each one names what goes in the
