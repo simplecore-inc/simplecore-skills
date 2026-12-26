@@ -25,6 +25,12 @@ answers; the runner holds nothing project-specific.
 Before the first image run in a session, send a known pair (a red and a blue square, 448 px) and
 check both come back right: a route that drops images answers at random without an error.
 
+Name each image in the state (`"pictures": ["figure", "screen"]`) or in a question, also where a request
+holds one image: the model refuses a request whose image is named in no value of the state and in no
+question, and the runner sends nothing while a request of the file is in that form. A builder that runs
+unattended sends the known pair with every run, and its reader refuses the answers of a run whose pair
+came back wrong.
+
 ## The passes
 
 Run each pass whenever its trigger happens, not only when asked. Each one names what goes in the

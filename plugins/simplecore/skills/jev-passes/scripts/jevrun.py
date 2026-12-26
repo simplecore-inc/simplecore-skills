@@ -6,6 +6,8 @@ Input: a JSONL file; each line is {"id": str, "state": str|obj|list, "questions"
 Output: <out>.jsonl with {"id", "answers"} or {"id", "error"}, and a statistics line on stdout.
 
 Images are only read by jev-1.14.0 on the TypeSafe-compatible path, so that is the route used.
+An image is read only when its name occurs, as written, in a value of the state or in a question:
+the model refuses a request whose image is named nowhere, so nothing is sent while one is.
 The key and base URL are read from the environment (TYPESAFE_API_KEY, TYPESAFE_BASE_URL).
 """
 import argparse
@@ -33,6 +35,24 @@ def build(item):
             fmt = "jpeg" if path.lower().endswith((".jpg", ".jpeg")) else "png"
             body["assets"][name] = {"type": "image", "format": fmt, "data_base64": data}
     return body
+
+
+def texts(value):
+    """Every string a state or a set of questions holds as a value; a key is none."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for inner in value.values():
+            yield from texts(inner)
+    elif isinstance(value, list):
+        for inner in value:
+            yield from texts(inner)
+
+
+def unnamed(item):
+    """The images of an item that no value of its state and no question names."""
+    said = "\n".join(texts([item.get("state"), item.get("questions")]))
+    return [name for name in (item.get("images") or {}) if name not in said]
 
 
 def call(item, base, key, timeout):
@@ -75,6 +95,15 @@ def main():
         sys.exit("TYPESAFE_API_KEY and TYPESAFE_BASE_URL must be set (source ~/.zshenv)")
     with open(a.input) as fh:
         items = [json.loads(line) for line in fh if line.strip()]
+    bare = [(i["id"], unnamed(i)) for i in items]
+    bare = [(ident, names) for ident, names in bare if names]
+    if bare:
+        shown = "; ".join(f"{ident}: {', '.join(names)}" for ident, names in bare[:5])
+        sys.exit(
+            f"nothing was sent: {len(bare)} of {len(items)} requests hold an image that no value of the state "
+            f"and no question names, and the model refuses such a request ({shown}). "
+            "Name each image in the state; a list of the names is enough."
+        )
     questions = sum(len(i["questions"]) for i in items)
     t0 = time.time()
     with ThreadPoolExecutor(a.workers) as pool:
