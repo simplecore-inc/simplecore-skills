@@ -353,6 +353,12 @@ using under `## 금지 표현` in the glossary.
   - `장치 침묵` → 데이터 미수신
 - A description and a button do not call the same action by different names. The warning
   「검사를 신청하세요」 and the button 「검사 일정 잡기」 are both 「검사 신청」.
+- **A request has one form in the whole product: 「~하세요」.** 「~해 주세요」 is the form of a chat reply; beside
+  「~하세요」 in the same catalogues it reads as a second voice, and a product whose screens were written
+  by several hands or at several times holds both. Count the two over every catalogue the product shows,
+  the ones of shared libraries and of the page a browser shows at the end of a sign-in included, rewrite the
+  fewer, and let a test of the project refuse 「주세요」 and 「십시오」 there.
+  - `서버의 주소를 확인해 주세요` → 서버의 주소를 확인하세요
 - Descriptions, warnings, help, and internal notes are sentences, so they carry particles and final
   endings.
   - `첨부 없어 반려됨` → 첨부 파일이 없어서 반려했습니다
@@ -414,6 +420,10 @@ each is held by a test of the project over its catalogues, run in both languages
   the other forms read 「Add a person」. A test refuses a `.new` title whose Korean ends 「추가」
   and whose English starts 「New」; a title naming another act (「Link a floor」 for 「층 연결 추가」)
   is left to it.
+- **A shared page that names the wrong application.** A page several applications show, such as the one a
+  browser shows at the end of a sign-in, is written for the application that had it first, and the others
+  send their reader back to that one, to a button they do not have. The page takes the name of the
+  application that asked, and a test renders it for each of them.
 - **A quoted name the screen no longer shows.** A message sends the reader to a control by its
   quoted name, and renaming the control leaves the message pointing at nothing: the panel came to
   read 「Every terminal」 while a message still said 「choose “All terminals”」. A test holds every
