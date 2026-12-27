@@ -20,7 +20,9 @@ the global instructions; measured cases and the call shape are in
 TypeSafe-compatible path (the only route that reads images), in parallel, and prints the statistics
 line. Run it with a fresh key: `zsh -c 'source ~/.zshenv; python3 .../jevrun.py ...'`. The
 project writes the builder that turns its own files into the JSONL and the reader that filters the
-answers; the runner holds nothing project-specific.
+answers; the runner holds nothing project-specific. The model reads an image whose sides are from 280 to
+1568 pixels: the runner puts white rows under a PNG that is lower, such as the strip of a toolbar, and
+sends nothing while an image is narrower or larger, so a builder scales its captures first.
 
 Before the first image run in a session, send a known pair (a red and a blue square, 448 px) and
 check both come back right: a route that drops images answers at random without an error.
