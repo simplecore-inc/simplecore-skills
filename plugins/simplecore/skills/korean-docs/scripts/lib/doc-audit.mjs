@@ -766,11 +766,17 @@ function isNGaEnding(whole, rest) {
 // as one. What is given up is one of those nouns given 가 for 이 (「공급가 중단됐다」), which bulk
 // replacement does not leave.
 //
+// **Names of countries and of their currencies are the seventh source**: 브루나이 · 우루과이 ·
+// 파라과이 end in 이, 니카라과 in 과 and 파앙가 in 가, and what names a currency or a region stands
+// right after them (「우루과이 페소」 · 「니카라과 코르도바」), so each row of a list of currencies
+// reads as a noun with the wrong particle. The name with a particle of its own (「우루과이과」 for
+// 「우루과이와」) is still judged.
+//
 // A loanword that ends in 바이 after another syllable (오토바이 · 두바이 · 뭄바이 · 스탠바이) is a
 // family and is skipped as one. What is given up is a noun ending in 바 that was given 이 for 가
 // (「알바이」), which bulk replacement does not leave.
 const PARTICLE_TAIL_SKIP =
-  /(에이|아이|제이|케이|브이|와이|레이|플레이|어레이|웨이|페이|메이|타이|효과|초과|평가|전문가|수용가|국가|증가|참가|원가|단가|추가|물가|저가|대가|불가|보이|사이|차이|넓이|길이|높이|깊이|먹이|놀이|쓰임새|가까이|같이|굳이|깊숙이|일찍이|나란히|틈틈이|샅샅이|곰곰이|번번이|낱낱이|고이|많이|파이|하노이|상하이|[가-힣]바이|하와이|시드니|코듀로이|노을|마을|가을|고을|(?:공급|납품|매입|견적|할인|낙찰|입찰|분양|시중)가)$/;
+  /(에이|아이|제이|케이|브이|와이|레이|플레이|어레이|웨이|페이|메이|타이|효과|초과|평가|전문가|수용가|국가|증가|참가|원가|단가|추가|물가|저가|대가|불가|보이|사이|차이|넓이|길이|높이|깊이|먹이|놀이|쓰임새|가까이|같이|굳이|깊숙이|일찍이|나란히|틈틈이|샅샅이|곰곰이|번번이|낱낱이|고이|많이|파이|하노이|상하이|[가-힣]바이|하와이|시드니|코듀로이|브루나이|부루나이|우루과이|파라과이|니카라과|파앙가|노을|마을|가을|고을|(?:공급|납품|매입|견적|할인|낙찰|입찰|분양|시중)가)$/;
 
 function hasFinalConsonant(ch) {
   const code = ch.codePointAt(0);
@@ -1017,6 +1023,8 @@ const REPEAT_OK = new Set([
   '하나하나', '가지가지', '이런저런', '곳곳', '따로따로', '차례차례', '조금조금',
   '그때그때', '번번이', '가끔가끔', '두고두고', '오래오래', '이것저것', '여기저기',
   '구석구석', '집집', '나날', '틈틈', '알알', '겹겹', '층층', '줄줄',
+  // The currency of Madagascar.
+  '아리아리',
   // Reduplicated adverbs of spacing and density. They describe how often
   // something occurs, so technical prose reaches for them whenever it says a
   // stream is sparse or a series is uneven - 「프레임은 드문드문 나온다」 is the
